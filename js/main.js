@@ -13,7 +13,7 @@
   var tooltip = document.getElementById('tooltip');
 
   var cam = { x: 180, y: 560, scale: 0.8, ox: 0, oy: 0, dpr: 1 };
-  var follow = true;
+  var follow = false;
   var hoverDistrict = null;
   var pointer = { down: false, x: 0, y: 0, moved: 0 };
   var pinch = null;
@@ -42,14 +42,14 @@
   }
 
   function measureLayout() {
-    var mobile = viewW <= 900;
+    var mobile = viewW <= 760 && viewH > 560;
 
     if (elTopbar) {
       setVar('--hud-top', Math.round(elTopbar.getBoundingClientRect().height - 6) + 'px');
     }
 
-    var hud = elHud ? elHud.getBoundingClientRect() : null;
-    layout.top = hud ? Math.max(58, hud.bottom + 8) : 58;
+    var caption = document.getElementById('scene-caption').getBoundingClientRect();
+    layout.top = caption.bottom + 9;
     layout.dock = elDock ? elDock.getBoundingClientRect().height + 12 : 120;
 
     var panelHidden = !elPanel || elPanel.classList.contains('hidden');
@@ -59,17 +59,22 @@
       setVar('--dock-h', Math.round(layout.dock - 12) + 'px');
     } else {
       layout.sheet = 0;
-      layout.panel = panelHidden ? 0 : (elPanel.getBoundingClientRect().width + 28);
+      layout.panel = panelHidden ? 0 : (viewW - elPanel.getBoundingClientRect().left + 14);
     }
   }
 
   /* The rectangle of screen not covered by panels, where the town should sit. */
   function availableRect() {
+    var side = document.getElementById('sidebar').getBoundingClientRect();
+    var left = side.right > 0 && !document.querySelector('.mobile-only').offsetWidth ? side.right + 12 : 8;
+    var bottom = elDock.getBoundingClientRect().top - 16;
+    if (layout.sheet) bottom = elPanel.getBoundingClientRect().top - 9;
+    else if (UI.scene() === 'town') bottom -= viewH > 560 ? 39 : 8;
     return {
-      x: 0,
-      w: Math.max(200, viewW - layout.panel),
+      x: left,
+      w: Math.max(140, viewW - layout.panel - left - 10),
       y: layout.top,
-      h: Math.max(160, viewH - layout.top - layout.dock - layout.sheet)
+      h: Math.max(70, bottom - layout.top)
     };
   }
 
@@ -90,6 +95,7 @@
   }
 
   function syncOffsets() {
+    cam.viewport = availableRect();
     var f = focusPoint();
     cam.ox = f.x - cam.x * cam.scale;
     cam.oy = f.y - cam.y * cam.scale;
@@ -102,15 +108,14 @@
   /* The default view rides with the van rather than showing the whole town,
      because the tour is about what the van is doing. Zooming out to the whole
      place is one click, or a double-click on the map. */
-  function defaultScale() { return viewW <= 900 ? 0.85 : 1.15; }
+  function defaultScale() { return viewW <= 760 ? 0.5 : 0.8; }
 
   function fitWorld() {
-    var w = (World.GW + World.GH) * Iso.TW;
-    var h = (World.GW + World.GH) * Iso.TH + 160;
+    var w = 1620;
+    var h = 730;
     var r = availableRect();
-    cam.scale = clamp(Math.min((r.w - 32) / w, (r.h - 32) / h), 0.12, 1.4);
-    var c = Iso.project(World.GW / 2, World.GH / 2, 0);
-    cam.x = c.x; cam.y = c.y;
+    cam.scale = clamp(Math.min((r.w - 12) / w, (r.h - 12) / h), 0.08, 1.4);
+    cam.x = 25; cam.y = 483;
   }
 
   /* Aim slightly along the direction of travel, so you see where the van is
@@ -149,11 +154,13 @@
   /* Hit-testing happens in grid space against each district's radius, not
      against pixels, so it costs one unproject and a few distance checks. */
   function pick(sx, sy) {
+    var label = Renderer.pickDistrict(sx, sy);
+    if (label) return label;
     var w = screenToWorld(sx, sy);
     var best = null, bestD = 1e9;
     for (var i = 0; i < World.districts.length; i++) {
       var d = World.districts[i];
-      var dist = Math.hypot(w.x - d.x, w.y - d.y);
+      var dist = Math.min(Math.hypot(w.x - d.x, w.y - d.y), Math.hypot(w.x - d.x + 1.5, w.y - d.y + 1.5));
       if (dist < d.r && dist < bestD) { bestD = dist; best = d; }
     }
     return best;
@@ -162,6 +169,7 @@
   /* ----------------------------------------------------------------- input */
 
   canvas.addEventListener('pointerdown', function (e) {
+    if (UI.scene() !== 'town') { Renderer.pickLab(e.clientX, e.clientY); return; }
     canvas.setPointerCapture(e.pointerId);
     pointer.down = true;
     pointer.x = e.clientX;
@@ -171,6 +179,7 @@
   });
 
   canvas.addEventListener('pointermove', function (e) {
+    if (UI.scene() !== 'town') { canvas.style.cursor = UI.scene() === 'attention' ? 'pointer' : 'default'; return; }
     if (pointer.down) {
       var dx = e.clientX - pointer.x, dy = e.clientY - pointer.y;
       pointer.moved += Math.abs(dx) + Math.abs(dy);
@@ -208,11 +217,12 @@
   canvas.addEventListener('pointerleave', hideTooltip);
 
   canvas.addEventListener('wheel', function (e) {
+    if (UI.scene() !== 'town') return;
     e.preventDefault();
     zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0016));
   }, { passive: false });
 
-  canvas.addEventListener('dblclick', function () { fitWorld(); setFollow(false); });
+  canvas.addEventListener('dblclick', function () { if (UI.scene()==='town') { fitWorld(); setFollow(false); } });
 
   canvas.addEventListener('touchstart', function (e) {
     if (e.touches.length === 2) {
@@ -254,14 +264,17 @@
     fitWorld();
   });
 
+  document.getElementById('labels').addEventListener('change', function () { Renderer.setLabels(this.checked); });
   var followBox = document.getElementById('follow');
   followBox.addEventListener('change', function () { follow = followBox.checked; });
   function setFollow(v) { follow = v; followBox.checked = v; }
 
   document.addEventListener('keydown', function (e) {
-    if (e.target.tagName === 'INPUT') return;
+    if (/INPUT|TEXTAREA|SELECT|BUTTON|SUMMARY/.test(e.target.tagName) || document.querySelector('dialog[open]')) return;
+    if (e.key.toLowerCase() === 'escape') { document.getElementById('sidebar').classList.remove('open'); document.getElementById('settings').hidden = true; return; }
+    if (UI.scene() !== 'town') return;
     switch (e.key.toLowerCase()) {
-      case ' ': e.preventDefault(); Sim.toggle(); UI.paint(true); break;
+      case ' ': e.preventDefault(); if (!Sim.state.running) { setFollow(true); cam.scale=defaultScale(); } Sim.toggle(); UI.paint(true); break;
       case 's': Sim.step(); break;
       case 'r': UI.resetAll(); break;
       case 'f': setFollow(!follow); break;
@@ -270,11 +283,10 @@
         lb.checked = !lb.checked;
         Renderer.setLabels(lb.checked);
         break;
-      case 'escape': document.getElementById('about').hidden = true; break;
     }
   });
 
-  global.addEventListener('resize', function () { resize(); measureLayout(); });
+  global.addEventListener('resize', function () { resize(); measureLayout(); if (!follow) fitWorld(); });
   /* keep whatever zoom the reader chose across a rotation; re-fitting here
      would silently throw away their framing */
   global.addEventListener('orientationchange', function () {
@@ -285,7 +297,7 @@
      re-measure when they actually resize instead of polling every frame. */
   if (global.ResizeObserver) {
     var ro = new global.ResizeObserver(function () { measureLayout(); });
-    [elDock, elPanel, elHud, elTopbar].forEach(function (n) { if (n) ro.observe(n); });
+    [elDock, elPanel, elHud, elTopbar, document.getElementById('scene-caption')].forEach(function (n) { if (n) ro.observe(n); });
   }
 
   /* ------------------------------------------------------------------ loop */
@@ -302,7 +314,7 @@
     last = now;
     clock += dt;
 
-    Sim.update(dt);
+    if (UI.scene() === 'town') Sim.update(dt);
 
     var target = UI.takeFlyTo();
     if (target) {
@@ -332,7 +344,8 @@
   measureLayout();
   UI.run();                    /* puts a van on the road, so it can be framed */
   cam.scale = defaultScale();
-  centreOnVan();
+  fitWorld();
   syncOffsets();
+  global.Camera = { fit: function () { measureLayout(); setFollow(false); fitWorld(); syncOffsets(); }, follow: function () { setFollow(true); cam.scale=defaultScale(); }, state: cam };
   requestAnimationFrame(frame);
 })(window);
