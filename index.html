@@ -1,46 +1,183 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f5ef">
-  <meta name="description" content="Learn how language models work through twelve focused, interactive experiments. Predict, explore, and test your understanding. Works offline.">
-  <title>Latent — an LLM learning notebook</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23284f43'/%3E%3Cpath d='M12 10v20h18' stroke='%23fff' stroke-width='3' fill='none'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/styles.css">
-  <script src="js/model.js" defer></script>
-  <script src="js/experiments.js" defer></script>
-  <script src="js/lessons.js" defer></script>
-  <script src="js/render.js" defer></script>
-  <script src="js/main.js" defer></script>
-</head>
-<body>
-  <a href="#lesson" class="skip-link">Skip to lesson</a>
-  <aside class="sidebar" aria-label="Course navigation">
-    <div class="brand-row"><a class="brand" href="#overview" aria-label="Latent home"><span class="brand-mark">L</span>latent<span class="brand-dot">.</span></a><button id="menu-toggle" class="mobile-toggle" aria-expanded="false" aria-controls="course-nav">Lessons <span aria-hidden="true">☰</span></button></div>
-    <p class="sidebar-kicker">AN LLM LEARNING NOTEBOOK</p>
-    <div id="course-nav"><nav id="chapters" aria-label="The twelve lessons"></nav>
-      <div class="sidebar-bottom"><div class="progress-label"><span>Checks explored</span><span id="progress-count">0 / 12</span></div><progress id="course-progress" value="0" max="12" aria-label="Transfer checks explored"></progress><p>Progress records attempts,<br>not a mastery score.</p></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f5ef" />
+    <meta
+      name="description"
+      content="Learn how language models work through twelve focused, interactive experiments. Predict, explore, and test your understanding. Works offline."
+    />
+    <title>Latent — an LLM learning notebook</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23284f43'/%3E%3Cpath d='M12 10v20h18' stroke='%23fff' stroke-width='3' fill='none'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+    <script src="js/model.js" defer></script>
+    <script src="js/experiments.js" defer></script>
+    <script src="js/lessons.js" defer></script>
+    <script src="js/render.js" defer></script>
+    <script src="js/main.js" defer></script>
+  </head>
+  <body>
+    <a href="#lesson" class="skip-link">Skip to lesson</a>
+    <aside class="sidebar" aria-label="Course navigation">
+      <div class="brand-row">
+        <a class="brand" href="#overview" aria-label="Latent home"
+          ><span class="brand-mark">L</span>latent<span class="brand-dot"
+            >.</span
+          ></a
+        ><button
+          id="menu-toggle"
+          class="mobile-toggle"
+          aria-expanded="false"
+          aria-controls="course-nav"
+        >
+          Lessons <span aria-hidden="true">☰</span>
+        </button>
+      </div>
+      <p class="sidebar-kicker">AN LLM LEARNING NOTEBOOK</p>
+      <div id="course-nav">
+        <nav id="chapters" aria-label="The twelve lessons"></nav>
+        <div class="sidebar-bottom">
+          <div class="progress-label">
+            <span>Checks explored</span><span id="progress-count">0 / 12</span>
+          </div>
+          <progress
+            id="course-progress"
+            value="0"
+            max="12"
+            aria-label="Transfer checks explored"
+          ></progress>
+          <p>Progress records attempts,<br />not a mastery score.</p>
+        </div>
+      </div>
+    </aside>
+    <div class="page">
+      <header class="topbar">
+        <span>Small experiments. Useful mental models.</span
+        ><button id="about-open" class="text-button">
+          About & sources <span aria-hidden="true">↗</span>
+        </button>
+      </header>
+      <main id="lesson" tabindex="-1"></main>
+      <footer class="site-footer">
+        <span>Latent / learn by making a prediction</span
+        ><span>12 lessons · no account · works offline</span>
+      </footer>
     </div>
-  </aside>
-  <div class="page">
-    <header class="topbar"><span>Small experiments. Useful mental models.</span><button id="about-open" class="text-button">About & sources <span aria-hidden="true">↗</span></button></header>
-    <main id="lesson" tabindex="-1"></main>
-    <footer class="site-footer"><span>Latent / learn by making a prediction</span><span>12 lessons · no account · works offline</span></footer>
-  </div>
-  <dialog id="about" aria-labelledby="about-title"><div class="dialog-head"><h2 id="about-title">About this notebook</h2><button id="about-close" aria-label="Close about and sources">Close ×</button></div>
-    <p>Build a mental model of what changes at inference, during learning, and when using an LLM. Start anywhere; each lesson asks you to predict, experiment, and apply the idea to a new case.</p>
-    <h3>What the numbers mean</h3>
-    <p>The arithmetic runs in your browser. The miniature decoder has <strong>deterministic, untrained weights</strong>: its words are not evidence of language understanding. The training lab updates a separate bigram table.</p>
-    <ul><li><strong>Computed:</strong> vectors, attention, softmax, gradients, router gates, retrieval scores, patch counts, cache bytes and intervals.</li><li><strong>Simplified:</strong> a 48-token vocabulary, 12 features, two heads, a word/punctuation tokenizer, and four retrieval notes.</li><li><strong>Assumed:</strong> teaching logits, tiny datasets, success probabilities and independence. These are not benchmark results.</li><li><strong>Illustrative:</strong> the patch picture and playback pacing. No hardware performance or image recognition is simulated.</li></ul>
-    <p>Modern architectures vary. This decoder uses additive sinusoidal positions, pre-LayerNorm and a GELU MLP; it recomputes the full prefix rather than using a cache. Read the local <a href="FIDELITY.md">fidelity ledger</a> and <a href="SOURCES.md">claim audit</a> for details.</p>
-    <h3>Keep these distinctions handy</h3><dl id="glossary"></dl>
-    <details><summary>Primary-source reading list</summary><div id="reading-list"></div></details>
-    <details><summary>Optional research context · checked September 16, 2026</summary><p>The previous course’s product links are retained here as optional, dated context. They are lab reports, not independent replications or evidence for our toy results.</p>
-      <ul><li><a href="https://arxiv.org/abs/2606.19348" target="_blank" rel="noopener noreferrer">DeepSeek-V4 technical report</a> — architecture and long-context efficiency claims.</li><li><a href="https://deepseek.com/en/news/deepseek-v4-1-flash/" target="_blank" rel="noopener noreferrer">DeepSeek-V4.1-Flash announcement</a> — September 10, 2026; conditional compute and visual inputs.</li><li><a href="https://www.anthropic.com/claude-fable-and-mythos-5-1" target="_blank" rel="noopener noreferrer">Claude Fable 5.1 / Mythos 5.1 announcement</a> — September 2026; model evaluation settings.</li><li><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-deep-think/" target="_blank" rel="noopener noreferrer">Gemini 3 Deep Think update</a> — February 2026; lab-reported science applications.</li></ul>
-    </details><p class="small">Nothing is sent to a server. Transfer-check attempts are saved on this device when browser storage is available. Every lesson remains usable if storage is blocked.</p>
-  </dialog>
-  <div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
-  <noscript><p>This notebook needs JavaScript for its computed experiments. Source and fidelity notes remain available in the local Markdown files.</p></noscript>
-</body>
+    <dialog id="about" aria-labelledby="about-title">
+      <div class="dialog-head">
+        <h2 id="about-title">About this notebook</h2>
+        <button id="about-close" aria-label="Close about and sources">
+          Close ×
+        </button>
+      </div>
+      <p>
+        Build a mental model of what changes at inference, during learning, and
+        when using an LLM. Start anywhere; each lesson asks you to predict,
+        experiment, and apply the idea to a new case.
+      </p>
+      <h3>What the numbers mean</h3>
+      <p>
+        The arithmetic runs in your browser. The miniature decoder has
+        <strong>deterministic, untrained weights</strong>: its words are not
+        evidence of language understanding. The training lab updates a separate
+        bigram table.
+      </p>
+      <ul>
+        <li>
+          <strong>Computed:</strong> vectors, attention, softmax, gradients,
+          router gates, retrieval scores, patch counts, cache bytes and
+          intervals.
+        </li>
+        <li>
+          <strong>Simplified:</strong> a 48-token vocabulary, 12 features, two
+          heads, a word/punctuation tokenizer, and four retrieval notes.
+        </li>
+        <li>
+          <strong>Assumed:</strong> teaching logits, tiny datasets, success
+          probabilities and independence. These are not benchmark results.
+        </li>
+        <li>
+          <strong>Illustrative:</strong> the patch picture and playback pacing.
+          No hardware performance or image recognition is simulated.
+        </li>
+      </ul>
+      <p>
+        Modern architectures vary. This decoder uses additive sinusoidal
+        positions, pre-LayerNorm and a GELU MLP; it recomputes the full prefix
+        rather than using a cache. Read the local
+        <a href="FIDELITY.md">fidelity ledger</a> and
+        <a href="SOURCES.md">claim audit</a> for details.
+      </p>
+      <h3>Keep these distinctions handy</h3>
+      <dl id="glossary"></dl>
+      <details>
+        <summary>Primary-source reading list</summary>
+        <div id="reading-list"></div>
+      </details>
+      <details>
+        <summary>
+          Optional research context · checked September 16, 2026
+        </summary>
+        <p>
+          The previous course’s product links are retained here as optional,
+          dated context. They are lab reports, not independent replications or
+          evidence for our toy results.
+        </p>
+        <ul>
+          <li>
+            <a
+              href="https://arxiv.org/abs/2606.19348"
+              target="_blank"
+              rel="noopener noreferrer"
+              >DeepSeek-V4 technical report</a
+            >
+            — architecture and long-context efficiency claims.
+          </li>
+          <li>
+            <a
+              href="https://deepseek.com/en/news/deepseek-v4-1-flash/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >DeepSeek-V4.1-Flash announcement</a
+            >
+            — September 10, 2026; conditional compute and visual inputs.
+          </li>
+          <li>
+            <a
+              href="https://www.anthropic.com/claude-fable-and-mythos-5-1"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Claude Fable 5.1 / Mythos 5.1 announcement</a
+            >
+            — September 2026; model evaluation settings.
+          </li>
+          <li>
+            <a
+              href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-deep-think/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Gemini 3 Deep Think update</a
+            >
+            — February 2026; lab-reported science applications.
+          </li>
+        </ul>
+      </details>
+      <p class="small">
+        Nothing is sent to a server. Transfer-check attempts are saved on this
+        device when browser storage is available. Every lesson remains usable if
+        storage is blocked.
+      </p>
+    </dialog>
+    <div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
+    <noscript
+      ><p>
+        This notebook needs JavaScript for its computed experiments. Source and
+        fidelity notes remain available in the local Markdown files.
+      </p></noscript
+    >
+  </body>
 </html>
