@@ -1,8 +1,5 @@
 /* Mathematical and state-machine invariants, without a DOM or dependencies. */
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
 require('../js/model.js');
 const M = global.LLM;
 const near = (a, b, tolerance = 1e-9) => assert.ok(Math.abs(a - b) < tolerance, `${a} != ${b}`);
@@ -79,52 +76,37 @@ const ci = M.wilson(70, 100),
 assert.ok(ci.lo < 0.7 && ci.hi > 0.7);
 assert.ok(big.hi - big.lo < ci.hi - ci.lo);
 
-// Run the unchanged pacing pattern with real model operations and actual route
-// lengths. Verify a complete journey and reset/replay semantics.
-const context = { console };
-context.window = context;
-vm.createContext(context);
-for (const file of ['iso', 'model', 'world', 'sim'])
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/' + file + '.js'), 'utf8'), context);
-const { Sim, World } = context;
-let visited = [],
-  time = 0,
-  firstOutputAt = 0;
-Sim.on((name, id) => {
-  if (name === 'station') {
-    visited.push(id);
-    if (id === 'sample' && !firstOutputAt) firstOutputAt = time;
-  }
-});
-Sim.run();
-while (!Sim.state.finished && time < 600) {
-  Sim.update(0.05);
-  time += 0.05;
-}
-assert.ok(Sim.state.finished, 'tour finishes');
-assert.equal(Sim.state.output.length, 3);
-World.districts.forEach((d) => assert.ok(visited.includes(d.id), d.id + ' fired'));
-assert.ok(
-  firstOutputAt + World.readSeconds('sample') >= 240 && firstOutputAt < 360,
-  'first tour including its final reading stop is paced for reading'
-);
-const seenBefore = Sim.seen().length;
-Sim.reset();
-assert.equal(Sim.seen().length, seenBefore);
-Sim.replayTour();
-assert.equal(Sim.seen().length, 0);
-Sim.run();
-Sim.step();
-for (let i = 0; i < 100 && !Sim.state.paused; i++) Sim.update(0.05);
-assert.equal(Sim.state.station, 'tokenize');
-assert.equal(Sim.state.paused, true);
-assert.equal(Sim.state.reading, true);
-assert.ok(Sim.state.dwellTotal >= 9);
-const firstDwell = Sim.state.dwellLeft;
-Sim.state.fastForward = true;
-Sim.play();
-Sim.update(1);
-near(firstDwell - Sim.state.dwellLeft, 1);
-console.log(
-  `PASS: mathematical invariants, numerical gradients, causal masking, sampling, retrieval, cache, uncertainty, and complete simulation. First token tour: ${firstOutputAt.toFixed(1)}s; ${time.toFixed(1)}s for 3 tokens.`
-);
+require('../js/experiments.js');
+const X = global.Labs;
+const g = X.geometry([2, 1]), g2 = X.geometry([4, 2]);
+near(g2.dot, 2 * g.dot); near(g.cosine, g2.cosine);
+near(X.geometry([-1, 2]).dot, 0);
+assert.equal(X.geometry([0, 0]).cosine, null);
+const mixed = X.attention([1, 1], true);
+near(mixed.result, 5); near(mixed.weights[0], 0.5); near(mixed.weights[2], 0);
+near(X.attention([1, 1], true, -100).result, 5);
+assert.ok(X.attention([1, 1], false).result > 5);
+const trace = X.trace('the cat sat on the', 2, true);
+assert.deepEqual(trace.states[1].vector, trace.states[4].vector);
+assert.equal(trace.model.layer, 2);
+const direct = M.forward('the cat sat on the', {layers: 2, temperature: 1, topP: 1});
+assert.deepEqual(X.trace('the cat sat on the', 2).model.logits, direct.logits);
+for (const temp of [0.1, 0.5, 1, 2]) for (const cutoff of [0.1, 0.5, 0.9, 1]) near(sum(X.distribution(temp, cutoff).p), 1);
+near(X.attempts(0.5, 2).independent, 0.75); near(X.attempts(0.5, 2).correlated, 0.5);
+near(X.attempts(0, 8).independent, 0); near(X.attempts(1, 8).independent, 1);
+assert.equal(X.patches(224, 16).count, 196);
+assert.equal(X.patches(224, 8).count, 784);
+assert.throws(() => X.patches(225, 16), RangeError);
+const shift = X.newTraining(true), start = shift.history[0];
+M.train(shift, 3, 100);
+assert.ok(shift.history.at(-1).train < start.train);
+assert.ok(shift.history.at(-1).test > start.test);
+near(M.preference(1, 0, 0.5).loss, M.preference(2, 1, 0.5).loss);
+near(M.preference(0, 0, 0.5).loss, Math.log(2));
+near(M.wilson(0, 10).lo, 0); near(M.wilson(10, 10).hi, 1);
+near(M.wilson(70, 100).lo, 0.60415, 0.00001);
+assert.deepEqual(M.tokenize('').tokens, []);
+const fingerprint = X.parameterFingerprint();
+M.forward('the dog sat on the rug');
+assert.equal(X.parameterFingerprint(), fingerprint);
+console.log('PASS: decoder causality, known answers, softmax/nucleus, finite-difference gradients, attention mixture, residual identity, training shift, routing, retrieval, storage, patches, uncertainty, and fixed parameters.');

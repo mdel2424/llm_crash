@@ -1,281 +1,46 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f6f7f2" />
-    <meta
-      name="description"
-      content="An interactive field guide to large language models. Follow a token through a miniature transformer, play with the math, and explore current research."
-    />
-    <title>Latent — A visual field guide to LLMs</title>
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232a5d4c'/%3E%3Cpath d='m20 8 12 7-12 7-12-7zm-12 13 12 7 12-7M8 27l12 7 12-7' fill='none' stroke='%23e5f2bb' stroke-width='2'/%3E%3C/svg%3E"
-    />
-    <link rel="stylesheet" href="css/styles.css" />
-  </head>
-  <body>
-    <a class="skip-link" href="#inspector">Skip to lesson</a>
-    <canvas
-      id="stage"
-      aria-label="Interactive transformer town. All stations are also available as buttons in the lesson panel."
-      role="img"
-    ></canvas>
-    <aside id="sidebar" class="sidebar" aria-label="Learning path">
-      <a class="brand" href="#overview" aria-label="Latent home"
-        ><span class="brand-mark"><i></i><i></i><i></i></span
-        ><span>latent<span class="brand-dot">.</span></span></a
-      >
-      <div class="sidebar-caption">A VISUAL FIELD GUIDE TO LLMS</div>
-      <button id="search-open" class="search-open" type="button">
-        <span>⌕</span> Find a concept <kbd>/</kbd>
-      </button>
-      <nav id="chapters" aria-label="Chapters"></nav>
-      <div class="sidebar-footer">
-        <div class="progress-label">
-          <span>Your field notes</span><span id="progress-count">0 / 12</span>
-        </div>
-        <div class="course-progress"><i id="course-progress"></i></div>
-        <p>A little intuition, one layer at a time.</p>
-        <button id="sources-open" class="text-button">Reading list <span>↗</span></button>
-      </div>
-    </aside>
-    <header class="topbar">
-      <button
-        id="menu-toggle"
-        class="icon-button mobile-only"
-        aria-label="Open learning path"
-        title="Open learning path"
-      >
-        ☰
-      </button>
-      <div class="top-links">
-        <button id="explore-link" class="top-link active">The explorable</button
-        ><button id="notes-link" class="top-link">Research notes <span>↗</span></button>
-      </div>
-      <div class="top-right">
-        <span class="level-pill"><i></i> THE MASTER’S REFRESHER</span
-        ><button
-          id="about-open"
-          class="icon-button about-button"
-          aria-label="About and model fidelity"
-          title="About and model fidelity"
-        >
-          ?
-        </button>
-      </div>
-    </header>
-    <section id="hud" class="hero" aria-labelledby="page-title">
-      <div class="eyebrow" id="breadcrumb">THE FOUNDATIONS <span>/</span> 01 — THE BIG PICTURE</div>
-      <h1 id="page-title">A little world.<br />A large language model.</h1>
-      <p id="page-subtitle">
-        Follow a thought from text to prediction. Stop anywhere. Look closer.
-      </p>
-    </section>
-    <div id="scene-caption" class="scene-caption">
-      <span class="live-dot"></span><span id="scene-label">TRANSFORMER TOWN</span
-      ><span id="scene-detail">A working miniature · untrained weights</span>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ef">
+  <meta name="description" content="Learn how language models work through twelve focused, interactive experiments. Predict, explore, and test your understanding. Works offline.">
+  <title>Latent — an LLM learning notebook</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23284f43'/%3E%3Cpath d='M12 10v20h18' stroke='%23fff' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/model.js" defer></script>
+  <script src="js/experiments.js" defer></script>
+  <script src="js/lessons.js" defer></script>
+  <script src="js/render.js" defer></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <a href="#lesson" class="skip-link">Skip to lesson</a>
+  <aside class="sidebar" aria-label="Course navigation">
+    <div class="brand-row"><a class="brand" href="#overview" aria-label="Latent home"><span class="brand-mark">L</span>latent<span class="brand-dot">.</span></a><button id="menu-toggle" class="mobile-toggle" aria-expanded="false" aria-controls="course-nav">Lessons <span aria-hidden="true">☰</span></button></div>
+    <p class="sidebar-kicker">AN LLM LEARNING NOTEBOOK</p>
+    <div id="course-nav"><nav id="chapters" aria-label="The twelve lessons"></nav>
+      <div class="sidebar-bottom"><div class="progress-label"><span>Checks explored</span><span id="progress-count">0 / 12</span></div><progress id="course-progress" value="0" max="12" aria-label="Transfer checks explored"></progress><p>Progress records attempts,<br>not a mastery score.</p></div>
     </div>
-    <div id="map-controls" class="map-controls" aria-label="Map controls">
-      <button id="zoom-in" class="icon-button" aria-label="Zoom in" title="Zoom in">+</button
-      ><button id="zoom-out" class="icon-button" aria-label="Zoom out" title="Zoom out">−</button
-      ><button id="zoom-fit" class="icon-button" aria-label="Fit whole town" title="Fit whole town">
-        ⛶
-      </button>
-      <label class="follow-control"><input id="follow" type="checkbox" /> Follow</label
-      ><label class="sr-only"><input id="labels" type="checkbox" checked /> Show labels</label>
-    </div>
-    <div id="map-hint" class="map-hint">
-      Drag to explore <span>·</span> Scroll to zoom <span>·</span> Select a station
-    </div>
-    <aside
-      id="inspector"
-      class="inspector sheet-collapsed"
-      tabindex="-1"
-      aria-label="Lesson and live calculations"
-    >
-      <button id="sheet-toggle" class="sheet-toggle" aria-expanded="false">
-        <span id="sheet-title">Read the lesson</span><span id="sheet-chevron">⌃</span>
-      </button>
-      <div class="lesson-topline">
-        <span id="lesson-label">FOLLOW THE TOKEN</span><span id="lesson-number">01 / 09</span>
-      </div>
-      <div id="lesson-content"></div>
-      <div id="reading-status" class="reading-status">
-        <div class="read-track"><i id="read-progress"></i></div>
-        <span id="read-note">Ready when you are</span>
-      </div>
-      <div id="live-panel"></div>
-      <div id="details-panel"></div>
-      <div id="lesson-navigation" class="lesson-navigation"></div>
-    </aside>
-    <section id="dock" class="dock" aria-label="Experiment controls">
-      <div id="prompt-controls" class="prompt-controls">
-        <label for="prompt">YOUR PROMPT</label>
-        <div class="prompt-input">
-          <input
-            id="prompt"
-            maxlength="180"
-            value="the cat sat on the"
-            aria-describedby="prompt-note"
-            autocomplete="off"
-            spellcheck="false"
-          /><button
-            id="run-prompt"
-            title="Run a new prompt, keeping your reading progress"
-            aria-label="Run your prompt"
-          >
-            Run <span>↗</span>
-          </button>
-        </div>
-        <span id="prompt-note">5 tokens · 12 dimensions · 2 heads</span>
-      </div>
-      <div id="lab-controls" class="lab-controls" hidden></div>
-      <div class="transport">
-        <div class="playback">
-          <button
-            id="play"
-            class="play-button"
-            title="Play or pause (Space)"
-            aria-label="Start guided tour"
-          >
-            ▶ <span>Start the journey</span></button
-          ><button id="step" class="icon-button" aria-label="Next station" title="Next station (S)">
-            ↦</button
-          ><button
-            id="reset"
-            class="icon-button"
-            aria-label="Replay the slow tour"
-            title="Replay the slow tour (R)"
-          >
-            ↺</button
-          ><span class="transport-divider"></span
-          ><span id="mode-note" class="mode-note">A guided tour, at your pace.</span>
-        </div>
-        <button
-          id="settings-toggle"
-          class="settings-toggle"
-          aria-expanded="false"
-          aria-controls="settings"
-        >
-          ⚙ <span>Model controls</span>
-        </button>
-      </div>
-      <div id="settings" class="settings" hidden>
-        <label
-          >Temperature <output id="temperature-value">0.80</output
-          ><input id="temperature" type="range" min="0.1" max="2" step="0.05" value="0.8" /></label
-        ><label
-          >Top-p <output id="top-p-value">0.95</output
-          ><input id="top-p" type="range" min="0.1" max="1" step="0.05" value="0.95" /></label
-        ><label
-          >Layers <output id="layers-value">2</output
-          ><input id="layers" type="range" min="1" max="4" step="1" value="2" /></label
-        ><label
-          >Tour speed <output id="speed-value">1×</output
-          ><input id="speed" type="range" min="0.4" max="8" step="0.2" value="1"
-        /></label>
-        <p>
-          Temperature and top-p update the output distribution live. Changing layers restarts the
-          calculation.
-        </p>
-      </div>
-    </section>
-    <div id="tooltip" class="tooltip" hidden></div>
-    <div id="toast" class="toast" role="status" hidden></div>
-    <dialog id="about" aria-labelledby="about-title">
-      <div class="modal-heading">
-        <span class="eyebrow">BEHIND THE EXPLORABLE</span
-        ><button class="modal-close icon-button" aria-label="Close about dialog">×</button>
-      </div>
-      <h2 id="about-title">How much of it is real?</h2>
-      <p>
-        Latent is an independent visual field guide, inspired by the practice of building
-        mathematical intuition through motion. It is not affiliated with 3Blue1Brown.
-      </p>
-      <div class="ledger">
-        <p>
-          <strong>Computed live.</strong> Token IDs; embedding lookup; sinusoidal positions;
-          LayerNorm; two-head scaled dot-product attention with causal masking; residual additions;
-          a GELU feed-forward network; output projection; temperature, top-p, and seeded sampling.
-          Carrier bars show the actual final token vector, scaled together to fit. Separate labs
-          compute dot products, full-batch SGD on a bigram model, a DPO loss, top-k routing, KV
-          memory estimates, TF-IDF retrieval, patch counts, and Wilson confidence intervals.
-        </p>
-        <p>
-          <strong>Scaled down.</strong> 12 features, 2 heads of 6 features, 24 feed-forward units,
-          1–4 layers, a 48-item vocabulary, a 20-token prefix limit, and up to 3 generated tokens.
-          Production models are much larger; these are teaching dimensions.
-        </p>
-        <p>
-          <strong>Assumed / modeled.</strong> Word-and-punctuation tokenization with an unknown
-          token, pre-LayerNorm with fixed gain/bias, sinusoidal positions, dense GELU layers, and
-          full-prefix recomputation. No trained subword tokenizer, RoPE, actual KV cache, or
-          optimized GPU kernel is simulated. Memory estimates exclude weights, activations,
-          overhead, and compression. Reasoning probabilities assume independent attempts and perfect
-          verification. Retrieval uses lexical TF-IDF, not a learned embedding model.
-        </p>
-        <p>
-          <strong>Deliberately illustrative.</strong> The town’s geometry, elapsed animation time,
-          sample document collection, and image-patch mosaic are illustrations. Transformer weights
-          are deterministic and untrained. No language prior is added: generated words can be
-          nonsense. The separate bigram lab learns real parameters; it does not train the town. Toy
-          MoE routing has untrained router weights and does not execute expert networks. The DPO lab
-          computes the objective for supplied log ratios; it does not fine-tune a language model.
-        </p>
-      </div>
-      <h3>Made for curiosity</h3>
-      <p>
-        Use Space to pause, S to step, R to replay the slow tour, F to follow, L for labels, and /
-        to find a concept. Expand “Build the intuition” or “Show the math” whenever you want to go
-        deeper. Opening explanations pauses the journey. Chapter visits and quiz answers are saved
-        locally when browser storage is available.
-      </p>
-      <p class="source-note">
-        Research snapshot checked September 15, 2026. Research notes distinguish published methods
-        from lab-reported results. The explorable runs entirely offline; only reading-list links
-        need the internet.
-      </p>
-    </dialog>
-    <dialog id="sources" aria-labelledby="sources-title">
-      <div class="modal-heading">
-        <span class="eyebrow">THE READING ROOM</span
-        ><button class="modal-close icon-button" aria-label="Close reading list">×</button>
-      </div>
-      <h2 id="sources-title">Follow the ideas to their sources.</h2>
-      <p>
-        Start with the foundations, then follow the current directions. Checked
-        <strong>September 15, 2026</strong>. This is a research snapshot, not a continuously updated
-        leaderboard.
-      </p>
-      <div id="sources-content"></div>
-    </dialog>
-    <dialog id="search" aria-labelledby="search-title">
-      <div class="modal-heading">
-        <h2 id="search-title">Find your next “aha”.</h2>
-        <button class="modal-close icon-button" aria-label="Close concept search">×</button>
-      </div>
-      <input
-        id="search-input"
-        class="search-input"
-        placeholder="Try attention, gradients, or reasoning…"
-        aria-label="Search concepts"
-      />
-      <div id="search-results"></div>
-    </dialog>
-    <noscript
-      ><div class="noscript">
-        Enable JavaScript to run the local simulations. No account or internet connection is
-        required.
-      </div></noscript
-    >
-    <script src="js/iso.js"></script>
-    <script src="js/model.js"></script>
-    <script src="js/world.js"></script>
-    <script src="js/sim.js"></script>
-    <script src="js/render.js"></script>
-    <script src="js/ui.js"></script>
-    <script src="js/main.js"></script>
-  </body>
+  </aside>
+  <div class="page">
+    <header class="topbar"><span>Small experiments. Useful mental models.</span><button id="about-open" class="text-button">About & sources <span aria-hidden="true">↗</span></button></header>
+    <main id="lesson" tabindex="-1"></main>
+    <footer class="site-footer"><span>Latent / learn by making a prediction</span><span>12 lessons · no account · works offline</span></footer>
+  </div>
+  <dialog id="about" aria-labelledby="about-title"><div class="dialog-head"><h2 id="about-title">About this notebook</h2><button id="about-close" aria-label="Close about and sources">Close ×</button></div>
+    <p>Build a mental model of what changes at inference, during learning, and when using an LLM. Start anywhere; each lesson asks you to predict, experiment, and apply the idea to a new case.</p>
+    <h3>What the numbers mean</h3>
+    <p>The arithmetic runs in your browser. The miniature decoder has <strong>deterministic, untrained weights</strong>: its words are not evidence of language understanding. The training lab updates a separate bigram table.</p>
+    <ul><li><strong>Computed:</strong> vectors, attention, softmax, gradients, router gates, retrieval scores, patch counts, cache bytes and intervals.</li><li><strong>Simplified:</strong> a 48-token vocabulary, 12 features, two heads, a word/punctuation tokenizer, and four retrieval notes.</li><li><strong>Assumed:</strong> teaching logits, tiny datasets, success probabilities and independence. These are not benchmark results.</li><li><strong>Illustrative:</strong> the patch picture and playback pacing. No hardware performance or image recognition is simulated.</li></ul>
+    <p>Modern architectures vary. This decoder uses additive sinusoidal positions, pre-LayerNorm and a GELU MLP; it recomputes the full prefix rather than using a cache. Read the local <a href="FIDELITY.md">fidelity ledger</a> and <a href="SOURCES.md">claim audit</a> for details.</p>
+    <h3>Keep these distinctions handy</h3><dl id="glossary"></dl>
+    <details><summary>Primary-source reading list</summary><div id="reading-list"></div></details>
+    <details><summary>Optional research context · checked September 16, 2026</summary><p>The previous course’s product links are retained here as optional, dated context. They are lab reports, not independent replications or evidence for our toy results.</p>
+      <ul><li><a href="https://arxiv.org/abs/2606.19348" target="_blank" rel="noopener noreferrer">DeepSeek-V4 technical report</a> — architecture and long-context efficiency claims.</li><li><a href="https://deepseek.com/en/news/deepseek-v4-1-flash/" target="_blank" rel="noopener noreferrer">DeepSeek-V4.1-Flash announcement</a> — September 10, 2026; conditional compute and visual inputs.</li><li><a href="https://www.anthropic.com/claude-fable-and-mythos-5-1" target="_blank" rel="noopener noreferrer">Claude Fable 5.1 / Mythos 5.1 announcement</a> — September 2026; model evaluation settings.</li><li><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-deep-think/" target="_blank" rel="noopener noreferrer">Gemini 3 Deep Think update</a> — February 2026; lab-reported science applications.</li></ul>
+    </details><p class="small">Nothing is sent to a server. Transfer-check attempts are saved on this device when browser storage is available. Every lesson remains usable if storage is blocked.</p>
+  </dialog>
+  <div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
+  <noscript><p>This notebook needs JavaScript for its computed experiments. Source and fidelity notes remain available in the local Markdown files.</p></noscript>
+</body>
 </html>
