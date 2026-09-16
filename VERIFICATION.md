@@ -21,7 +21,7 @@ NODE_PATH=/home/mdel2424/.cache/codex-runtimes/codex-primary-runtime/dependencie
 PLAYWRIGHT_CHROMIUM_EXECUTABLE=/home/mdel2424/.cache/ms-playwright/chromium-1208/chrome-linux64/chrome \
 node -r ./tests/browser-launch.cjs \
   /home/mdel2424/.codex/skills/intuition-explainer/scripts/smoke.mjs \
-  --site . --out test-results
+  --site . --out test-results/dark-theme
 ```
 
 ## Browser coverage
@@ -37,7 +37,19 @@ node -r ./tests/browser-launch.cjs \
 
 Actual UI checks include all lesson links; prediction gating; an initially wrong prediction; every experiment’s expected numerical result; range/select/checkbox controls; text queries; drag and keyboard vector movement; zero and extreme values; causal-mask removal; every stored block state; reverse, replay, play, pause and resume; editing during playback; changing reduced-motion preference during playback; cached trace reuse; training-history scrubbing; dataset reset; sample replay; prefix reversal; unknown, empty and truncated input; transfer commitment and explanatory feedback; reset; local progress after reload; dialog Escape and focus restoration; and horizontal reflow in every lesson.
 
-## Visual inspection
+## Current dark-theme verification
+
+Applied the updated intuition-explainer palette from `references/visual-language.md`: black stages, neutral near-black panels, white prose, blue main quantities, teal comparisons and yellow results/focus. HTML and SVG use the same CSS variables. Vector symbols retain their plot colors in the equation; training and held-out curves agree with their legend. Signed feature bars use green/red with numeric signs and position around zero. The active course remains flat and non-isometric.
+
+Reran both numerical/lesson suites, the asset verifier, and all **1,006 offline browser assertions** across the six profiles after the theme update. A focused rendered-theme audit additionally checked light and dark OS preferences, real keyboard focus, selected and hovered controls, SVG text across the lessons, and the final colored vector equation. No browser errors were recorded.
+
+Inspected all ten desktop/mobile learning-flow screenshots, plus training, DPO, signed features, next-token probabilities, the About dialog and mobile image patches. Reopened both formal-bridge screenshots after matching equation colors to the vectors. Labels and controls remain readable without horizontal clipping. Reduced illustration opacity preserves the patch grid's visibility over overlapping shapes.
+
+Measured rendered contrast: body text **21:1**; supporting text on black **10.94:1**; primary button **10.36:1** (hover **11.13:1**); selected choice text **17.22:1**; control boundary **5.33:1**; blue/teal equation symbols **9.31:1 / 10.01:1**; yellow result **19.56:1**; patch grid over its illustration **at least 3.30:1**. SVG text samples meet **4.5:1**. Yellow focus is visible with keyboard navigation. Labels, dashes, numeric signs and positions supplement color.
+
+Current screenshots and reports are in `test-results/dark-theme/` (ignored local artifacts): `report.json` records the browser suite, and `theme-audit.json` records rendered contrast and theme checks. This presentation update preserves the learning sequence, calculations, source audit and pedagogical conclusions below.
+
+## Initial visual inspection (previous light theme)
 
 Opened and inspected all ten initial desktop/mobile screenshots covering:
 
@@ -51,7 +63,7 @@ The inspection led to revisions: larger vector labels, separation of the x-axis 
 
 Regenerated the ten screenshots after those changes. Reopened the corrected desktop/mobile formal bridge, mobile counterexample, and mobile opening screen; the new labels and spacing are legible without clipping. Screenshots and the complete machine-readable report are in `test-results/` (ignored local artifacts).
 
-Measured contrast ratios: body text on paper **10.86:1**; muted text on paper **5.40:1**; muted text on experiment background **5.15:1**; white text on green buttons **7.83:1**; input borders on the input background **3.56:1**. Visual identities also use words, positions, dashed lines, numeric labels or selected-state text, rather than color alone.
+Historical light-theme contrast ratios: body text on paper **10.86:1**; muted text on paper **5.40:1**; muted text on experiment background **5.15:1**; white text on green buttons **7.83:1**; input borders on the input background **3.56:1**. Visual identities also use words, positions, dashed lines, numeric labels or selected-state text, rather than color alone.
 
 ## Pedagogical review — all 13 checks
 

@@ -132,7 +132,7 @@
       target:
         "Predict what scaling and turning a vector do to dot product and cosine similarity.",
       setup:
-        "Keep q = [2, 1] fixed. The green arrow k starts at [1, 1]. Double k without changing its direction.",
+        "Keep q = [2, 1] fixed. The teal arrow k starts at [1, 1]. Double k without changing its direction.",
       question: "What happens to these two measures of alignment?",
       choices: [
         "Both double",

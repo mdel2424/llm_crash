@@ -180,7 +180,15 @@
       .join("")}</nav>`;
   }
   function extras(u) {
-    return `<details id="math"><summary>Connect it to the math</summary><pre class="equation">${e(u.math)}</pre><p>${e(u.symbols)}</p></details><details><summary>${e(u.extraTitle)}</summary><p>${e(u.extra)}</p>${u.id === "training" ? `<p><strong>Training text:</strong> ${e(M.trainText)}</p><p><strong>Held-out text:</strong> ${e(M.heldText)}</p>` : ""}</details>`;
+    const equation =
+      u.id === "vectors"
+        ? e(u.math).replace(
+            /[qk]/g,
+            (symbol) =>
+              `<span class="math-${symbol === "q" ? "primary" : "comparison"}">${symbol}</span>`,
+          )
+        : e(u.math);
+    return `<details id="math"><summary>Connect it to the math</summary><pre class="equation">${equation}</pre><p>${e(u.symbols)}</p></details><details><summary>${e(u.extraTitle)}</summary><p>${e(u.extra)}</p>${u.id === "training" ? `<p><strong>Training text:</strong> ${e(M.trainText)}</p><p><strong>Held-out text:</strong> ${e(M.heldText)}</p>` : ""}</details>`;
   }
   function prediction(u, s) {
     const p = V.preview(u.id);
@@ -519,7 +527,12 @@
     refresh();
   }
   $("lesson").addEventListener("pointerdown", (event) => {
-    if (unit().id !== "vectors" || session().lesson.stage !== "explore" || !event.target.closest("#vector-svg")) return;
+    if (
+      unit().id !== "vectors" ||
+      session().lesson.stage !== "explore" ||
+      !event.target.closest("#vector-svg")
+    )
+      return;
     drag = true;
     const host = $("live-visual");
     host.setPointerCapture(event.pointerId);

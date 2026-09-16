@@ -21,7 +21,7 @@ Twelve short, interactive lessons for a CS / applied-AI refresher. Each starts w
 | 11 · Beyond language | Why image resolution and patch size change the visual sequence length |
 | 12 · Knowing what to trust | Why a precise score can still be irrelevant or biased |
 
-The course preserves the original twelve subjects, nine transformer operations and extension readings. It uses a flat notebook layout with purpose-specific plots instead of an isometric environment. The original site is preserved, unchanged, under `archive/town/` for reference; it is not loaded by the new site.
+The course preserves the original twelve subjects, nine transformer operations and extension readings. It uses the intuition-explainer skill’s dark theme: black mathematical stages, neutral near-black controls, white text, and blue/teal/yellow accents in a flat notebook layout. HTML and SVG share the exact palette in `css/styles.css`. The original site is preserved, unchanged, under `archive/town/` for reference; it is not loaded by the new site.
 
 ## Using the notebook
 

@@ -36,25 +36,25 @@
       proj = g.projection;
     let grid = "";
     for (let i = -4; i <= 4; i++) {
-      grid += `<path d="M${px(i)} 30V374 M48 ${py(i)}H392" stroke="${i === 0 ? "#7b9271" : "#d5dfcd"}" stroke-width="${i === 0 ? 1.4 : 1}"/>`;
+      grid += `<path d="M${px(i)} 30V374 M48 ${py(i)}H392" stroke="${i === 0 ? "var(--axis)" : "var(--grid)"}" stroke-width="${i === 0 ? 1.4 : 1}"/>`;
       if (i !== 0 && Math.abs(i) % 2 === 0)
-        grid += `<text x="${px(i)}" y="218" text-anchor="middle" font-size="13" fill="#58685f">${i}</text><text x="205" y="${py(i) + 3}" text-anchor="end" font-size="13" fill="#58685f">${i}</text>`;
+        grid += `<text x="${px(i)}" y="218" text-anchor="middle" font-size="13" fill="var(--text-muted)">${i}</text><text x="205" y="${py(i) + 3}" text-anchor="end" font-size="13" fill="var(--text-muted)">${i}</text>`;
     }
-    return `<svg id="vector-svg" class="${interactive ? "vector-svg" : ""}" viewBox="0 0 440 400" role="img" aria-label="Vector plot with equal axis scales. q is [2,1], k is [${f(end[0], 1)},${f(end[1], 1)}]."><title>Dot product and projection</title><defs><marker id="arrow-q" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#315d8d"/></marker><marker id="arrow-k" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#285b49"/></marker></defs>${grid}<path d="M220 202L${px(proj[0])} ${py(proj[1])}L${px(end[0])} ${py(end[1])}" stroke="#92601c" stroke-width="2" stroke-dasharray="5 5" fill="none"/><path d="M220 202L${px(q[0])} ${py(q[1])}" stroke="#315d8d" stroke-width="3" marker-end="url(#arrow-q)"/><path d="M220 202L${px(end[0])} ${py(end[1])}" stroke="#285b49" stroke-width="3" marker-end="url(#arrow-k)"/><text x="${px(q[0]) + 8}" y="${py(q[1]) + 20}" font-size="16" fill="#315d8d">q [2, 1]</text><circle id="vector-point" cx="${px(end[0])}" cy="${py(end[1])}" r="11" fill="#285b49" stroke="#fffefa" stroke-width="3"/><text x="${px(end[0]) + (end[0] > 2.8 ? -16 : 16)}" y="${py(end[1]) - 14}" text-anchor="${end[0] > 2.8 ? "end" : "start"}" font-size="16" fill="#285b49">k</text><text x="408" y="207" font-size="14" fill="#58685f">x</text><text x="228" y="28" font-size="14" fill="#58685f">y</text></svg><div class="vector-readout"><span>Dot product <strong>${f(g.dot)}</strong></span><span>Cosine <strong>${g.cosine === null ? "undefined" : f(g.cosine)}</strong></span></div>`;
+    return `<svg id="vector-svg" class="${interactive ? "vector-svg" : ""}" viewBox="0 0 440 400" role="img" aria-label="Vector plot with equal axis scales. q is [2,1], k is [${f(end[0], 1)},${f(end[1], 1)}]."><title>Dot product and projection</title><defs><marker id="arrow-q" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--blue)"/></marker><marker id="arrow-k" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--teal)"/></marker></defs>${grid}<path d="M220 202L${px(proj[0])} ${py(proj[1])}L${px(end[0])} ${py(end[1])}" stroke="var(--yellow)" stroke-width="2" stroke-dasharray="5 5" fill="none"/><path d="M220 202L${px(q[0])} ${py(q[1])}" stroke="var(--blue)" stroke-width="3" marker-end="url(#arrow-q)"/><path d="M220 202L${px(end[0])} ${py(end[1])}" stroke="var(--teal)" stroke-width="3" marker-end="url(#arrow-k)"/><text x="${px(q[0]) + 8}" y="${py(q[1]) + 20}" font-size="16" fill="var(--blue)">q [2, 1]</text><circle id="vector-point" cx="${px(end[0])}" cy="${py(end[1])}" r="11" fill="var(--teal)" stroke="var(--bg)" stroke-width="3"/><text x="${px(end[0]) + (end[0] > 2.8 ? -16 : 16)}" y="${py(end[1]) - 14}" text-anchor="${end[0] > 2.8 ? "end" : "start"}" font-size="16" fill="var(--teal)">k</text><text x="408" y="207" font-size="14" fill="var(--text-muted)">x</text><text x="228" y="28" font-size="14" fill="var(--text-muted)">y</text></svg><div class="vector-readout"><span>Dot product <strong>${f(g.dot)}</strong></span><span>Cosine <strong>${g.cosine === null ? "undefined" : f(g.cosine)}</strong></span></div>`;
   }
   function signed(values) {
     const bound = Math.max(1, ...values.map(Math.abs));
     return svg(
-      "Twelve feature values; blue negative, green positive. Common scale for this snapshot.",
-      `<line x1="25" y1="132" x2="419" y2="132" stroke="#94a18a"/>${values
+      "Twelve feature values; red negative, green positive. Common scale for this snapshot.",
+      `<line x1="25" y1="132" x2="419" y2="132" stroke="var(--axis)"/>${values
         .map((v, i) => {
           const height = (Math.abs(v) / bound) * 85,
             x = 28 + i * 32;
-          return `<rect x="${x}" y="${v >= 0 ? 132 - height : 132}" width="20" height="${height}" fill="${v < 0 ? "#315d8d" : "#285b49"}"/><text x="${x + 10}" y="${v >= 0 ? 132 - height - 7 : 132 + height + 15}" text-anchor="middle" font-size="9" fill="#243c34">${f(v, 1)}</text><text x="${x + 10}" y="249" text-anchor="middle" font-size="9" fill="#58685f">${i + 1}</text>`;
+          return `<rect x="${x}" y="${v >= 0 ? 132 - height : 132}" width="20" height="${height}" fill="${v < 0 ? "var(--red)" : "var(--green)"}"/><text x="${x + 10}" y="${v >= 0 ? 132 - height - 7 : 132 + height + 15}" text-anchor="middle" font-size="9" fill="var(--text)">${f(v, 1)}</text><text x="${x + 10}" y="249" text-anchor="middle" font-size="9" fill="var(--text-muted)">${i + 1}</text>`;
         })
         .join(
           "",
-        )}<text x="220" y="273" text-anchor="middle" font-size="10" fill="#58685f">Feature coordinate · scale ±${f(bound)}</text>`,
+        )}<text x="220" y="273" text-anchor="middle" font-size="10" fill="var(--text-muted)">Feature coordinate · scale ±${f(bound)}</text>`,
     );
   }
   function learningCurve(history, selected) {
@@ -69,26 +69,26 @@
     let grid = "";
     for (let i = 0; i < 5; i++) {
       const v = (maxY * i) / 4;
-      grid += `<line x1="42" y1="${yp(v)}" x2="402" y2="${yp(v)}" stroke="#d4dfcb"/><text x="33" y="${yp(v) + 4}" text-anchor="end" font-size="10" fill="#58685f">${f(v, 1)}</text>`;
+      grid += `<line x1="42" y1="${yp(v)}" x2="402" y2="${yp(v)}" stroke="var(--grid)"/><text x="33" y="${yp(v) + 4}" text-anchor="end" font-size="10" fill="var(--text-muted)">${f(v, 1)}</text>`;
     }
     return svg(
       "Training and held-out loss in nats by actual gradient step.",
-      `${grid}<text x="42" y="19" font-size="11" fill="#58685f">Loss · nats per token</text><path d="${path("train")}" fill="none" stroke="#285b49" stroke-width="3"/><path d="${path("test")}" fill="none" stroke="#315d8d" stroke-width="2.5" stroke-dasharray="6 4"/><line x1="${xp(selected.step)}" x2="${xp(selected.step)}" y1="34" y2="235" stroke="#92601c" stroke-dasharray="3 4"/><circle cx="${xp(selected.step)}" cy="${yp(selected.train)}" r="5" fill="#285b49"/><circle cx="${xp(selected.step)}" cy="${yp(selected.test)}" r="5" fill="#315d8d"/><text x="42" y="252" font-size="10" fill="#58685f">0</text><text x="402" y="252" text-anchor="end" font-size="10" fill="#58685f">${end}</text><text x="220" y="273" text-anchor="middle" font-size="10" fill="#58685f">Gradient steps</text>`,
+      `${grid}<text x="42" y="19" font-size="11" fill="var(--text-muted)">Loss · nats per token</text><path d="${path("train")}" fill="none" stroke="var(--blue)" stroke-width="3"/><path d="${path("test")}" fill="none" stroke="var(--teal)" stroke-width="2.5" stroke-dasharray="6 4"/><line x1="${xp(selected.step)}" x2="${xp(selected.step)}" y1="34" y2="235" stroke="var(--yellow)" stroke-dasharray="3 4"/><circle cx="${xp(selected.step)}" cy="${yp(selected.train)}" r="5" fill="var(--blue)"/><circle cx="${xp(selected.step)}" cy="${yp(selected.test)}" r="5" fill="var(--teal)"/><text x="42" y="252" font-size="10" fill="var(--text-muted)">0</text><text x="402" y="252" text-anchor="end" font-size="10" fill="var(--text-muted)">${end}</text><text x="220" y="273" text-anchor="middle" font-size="10" fill="var(--text-muted)">Gradient steps</text>`,
     );
   }
   function intervals(data) {
     return svg(
       "95 percent Wilson confidence intervals on a 0 to 100 percent accuracy axis.",
-      `<line x1="35" y1="228" x2="405" y2="228" stroke="#8ca07e"/>${[0, 0.25, 0.5, 0.75, 1].map((n) => `<text x="${35 + n * 370}" y="251" text-anchor="middle" font-size="10" fill="#58685f">${n * 100}%</text>`).join("")}${data
+      `<line x1="35" y1="228" x2="405" y2="228" stroke="var(--axis)"/>${[0, 0.25, 0.5, 0.75, 1].map((n) => `<text x="${35 + n * 370}" y="251" text-anchor="middle" font-size="10" fill="var(--text-muted)">${n * 100}%</text>`).join("")}${data
         .map((d, i) => {
           const y = 75 + i * 93;
-          return `<text x="35" y="${y - 26}" font-size="12" fill="#243c34">${d.label}</text><line x1="${35 + d.ci.lo * 370}" x2="${35 + d.ci.hi * 370}" y1="${y}" y2="${y}" stroke="${i ? "#285b49" : "#315d8d"}" stroke-width="8" stroke-linecap="round"/><circle cx="${35 + d.ci.p * 370}" cy="${y}" r="6" fill="#fffefa" stroke="#243c34" stroke-width="2"/><text x="35" y="${y + 26}" font-size="10" fill="#58685f">${pct(d.ci.lo)} – ${pct(d.ci.hi)}</text>`;
+          return `<text x="35" y="${y - 26}" font-size="12" fill="var(--text)">${d.label}</text><line x1="${35 + d.ci.lo * 370}" x2="${35 + d.ci.hi * 370}" y1="${y}" y2="${y}" stroke="${i ? "var(--blue)" : "var(--teal)"}" stroke-width="8" stroke-linecap="round"/><circle cx="${35 + d.ci.p * 370}" cy="${y}" r="6" fill="var(--bg)" stroke="var(--text)" stroke-width="2"/><text x="35" y="${y + 26}" font-size="10" fill="var(--text-muted)">${pct(d.ci.lo)} – ${pct(d.ci.hi)}</text>`;
         })
         .join("")}`,
     );
   }
   function mosaic(across) {
-    return `<div class="patch-picture" role="img" aria-label="Illustrative landscape divided into ${across} rows and ${across} columns"><svg viewBox="0 0 224 224" aria-hidden="true"><rect width="224" height="224" fill="#dce6cf"/><circle cx="169" cy="55" r="22" fill="#d6b873"/><path d="M0 155L60 77L137 171L183 113L224 158V224H0Z" fill="#98af8e"/><path d="M0 194L72 158L124 187L224 157V224H0Z" fill="#50765b"/><path d="M99 224L147 185L135 178L118 180L73 224Z" fill="#bed4da"/></svg><div class="patch-grid" style="--cell:${100 / across}%"></div></div>`;
+    return `<div class="patch-picture" role="img" aria-label="Illustrative landscape divided into ${across} rows and ${across} columns"><svg viewBox="0 0 224 224" aria-hidden="true"><rect width="224" height="224" fill="var(--surface)"/><circle cx="169" cy="55" r="22" fill="var(--yellow)"/><path d="M0 155L60 77L137 171L183 113L224 158V224H0Z" fill="var(--teal)" fill-opacity="0.06"/><path d="M0 194L72 158L124 187L224 157V224H0Z" fill="var(--teal)" fill-opacity="0.10"/><path d="M99 224L147 185L135 178L118 180L73 224Z" fill="var(--blue)" fill-opacity="0.08"/></svg><div class="patch-grid" style="--cell:${100 / across}%"></div></div>`;
   }
   function expertGrid(r) {
     return `<div class="expert-grid">${r.p
@@ -112,7 +112,7 @@
         return {
           html: vector(X.geometry([1, 1]), false),
           caption:
-            "Starting state. The blue arrow stays fixed; the green arrow will double.",
+            "Starting state. The blue arrow stays fixed; the teal arrow will double.",
         };
       case "attention":
         return {
@@ -227,7 +227,7 @@
         return {
           html: vector(d, true),
           caption:
-            "Drag the green endpoint, or focus this plot and use arrow keys (0.1 per press). Inputs give the same control.",
+            "Drag the teal endpoint, or focus this plot and use arrow keys (0.1 per press). Inputs give the same control.",
           observation: `At k = [${f(d.k[0], 1)}, ${f(d.k[1], 1)}], q · k = ${f(d.dot)} and cosine = ${d.cosine === null ? "undefined" : f(d.cosine)}. Initially: dot = 3, cosine ≈ 0.95.`,
         };
       case "attention":
@@ -251,7 +251,7 @@
             bars(d.labels, d.p, d.baseline) +
             `<div class="vector-readout"><span>Retained <strong>${d.kept} / 4</strong></span><span>Entropy <strong>${f(d.entropy)} bits</strong></span></div>${v.draws ? `<p class="small">${v.draws} seeded draws: ${v.counts.map((n, i) => `${d.labels[i]} ${n}`).join(" · ")}</p>` : ""}`,
           caption:
-            "Thick bars are the current probabilities. Thin blue bars keep the starting T = 1, top-p = 1 distribution visible.",
+            "Thick bars are the current probabilities. Thin teal bars keep the starting T = 1, top-p = 1 distribution visible.",
           observation: `A receives ${pct(d.p[0])}; the same logit is still 2. Top-p retains ${d.kept} possible outcomes.${v.draws ? " Sample counts are a separate observation, not the exact probabilities." : ""}`,
         };
       case "training":
@@ -273,7 +273,7 @@
             "</p>" +
             svg(
               "DPO loss as a function of the preference gap.",
-              `<path d="${d.curve.map((v, i) => `${i ? "L" : "M"}${35 + (v.x + 4) * 46},${235 - v.y * 45}`).join(" ")}" fill="none" stroke="#285b49" stroke-width="3"/><line x1="35" y1="240" x2="403" y2="240" stroke="#94a18a"/><circle cx="${35 + (v.chosen - v.rejected + 4) * 46}" cy="${235 - d.loss * 45}" r="6" fill="#92601c"/><text x="35" y="264" font-size="10">−4</text><text x="219" y="264" text-anchor="middle" font-size="10">gap r⁺ − r⁻</text><text x="403" y="264" text-anchor="end" font-size="10">4</text><text x="35" y="25" font-size="11">Loss · vertical scale 0–5</text>`,
+              `<path d="${d.curve.map((v, i) => `${i ? "L" : "M"}${35 + (v.x + 4) * 46},${235 - v.y * 45}`).join(" ")}" fill="none" stroke="var(--blue)" stroke-width="3"/><line x1="35" y1="240" x2="403" y2="240" stroke="var(--axis)"/><circle cx="${35 + (v.chosen - v.rejected + 4) * 46}" cy="${235 - d.loss * 45}" r="6" fill="var(--yellow)"/><text x="35" y="264" font-size="10">−4</text><text x="219" y="264" text-anchor="middle" font-size="10">gap r⁺ − r⁻</text><text x="403" y="264" text-anchor="end" font-size="10">4</text><text x="35" y="25" font-size="11">Loss · vertical scale 0–5</text>`,
             ),
           caption:
             "The point is the current gap. The curve uses your β. A common shift of both ratios leaves the gap unchanged.",

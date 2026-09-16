@@ -33,3 +33,7 @@ Keep LLM arithmetic independent of the DOM. Add pure experiment helpers for geom
 
 ## Fidelity and evidence
 See FIDELITY.md for COMPUTED / SIMPLIFIED / ASSUMED / ILLUSTRATIVE boundaries. See SOURCES.md for primary-source locators and decisions. No toy number is a benchmark. Run all 12 prediction/exploration/transfer flows through file:// offline at six viewport profiles, inspect key screenshots, and record the 13 pedagogical QA answers in VERIFICATION.md.
+
+## Theme revision
+
+Apply the updated intuition-explainer visual-language palette to the existing flat notebook. Keep the established learning targets, computed experiments and predict/explore/transfer sequence. Page and mathematical stages are black; controls are neutral near-black. Blue identifies the main quantity, teal a comparison, yellow a projection/result or inspected point. Signed features use explicitly labeled green positive/red negative bars. All HTML and SVG colors reference the single stylesheet palette, with white prose, muted supporting text, visible axes, and yellow focus. Update color words in narration alongside the diagrams. Verify the same course flows, inspect desktop/mobile stages, and measure actual rendered contrast, including selected controls and illustration grid lines. The historical archive remains a record of the original site.
