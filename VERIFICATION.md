@@ -1,5 +1,34 @@
 # Verification record
 
+## Reading-path revision — 2026-09-17
+
+Added a reading-first introduction to all twelve lessons and reorganized the navigation into four parts. The opening now starts from “the cat sat on the …”, defines the prediction task and separates weights from activations before asking the learner to predict. Each subsequent introduction connects to earlier material, explains its terms, provides a conceptual diagram and states what the experiment will test. Formal mathematics and existing numerical experiments remain available.
+
+**Validation:**
+
+- `node tests/model.cjs` passed the unchanged independent numerical checks.
+- `node tests/lesson.cjs` passed checks for all twelve introductions, earlier prerequisite references, sources, default introduction state, prediction gating, wrong-answer progression and invalidation.
+- The standalone `tests/browser-smoke.cjs` passed **1,663 assertions**: all twelve Understand → Predict → Experiment → Apply flows across six profiles, plus a storage-blocked flow. No page errors, console errors, failed requests or runtime network requests were recorded.
+- Desktop: 280 assertions. Laptop, mobile, 320-pixel narrow, landscape and DPR-2 reflow: 276 each. Storage blocked: 3.
+- Coverage includes expanded local definitions, course roadmap, introduction and experiment reflow, returning to an explanation without losing computed results, retaking predictions without stale feedback, next-lesson transitions, reset to introduction, keyboard use, persistence and the existing numerical controls.
+- The first browser run exposed a test timing assumption: the new next-lesson assertion checked visibility before the browser dispatched `hashchange`. The scenario now waits for the destination introduction before checking it; all profiles subsequently passed.
+
+The previously documented external skill test scripts are unavailable in this environment, so the existing learner scenarios now have a repository-local runner. Playwright 1.58.2 was installed only under `/tmp/llm-crash-browser`, and the existing Chromium binary was used. The site still has no runtime dependencies or network requirement.
+
+```bash
+node tests/model.cjs
+node tests/lesson.cjs
+NODE_PATH=/tmp/llm-crash-browser/node_modules \
+PLAYWRIGHT_CHROMIUM_EXECUTABLE=/home/mdel2424/.cache/ms-playwright/chromium-1208/chrome-linux64/chrome \
+node tests/browser-smoke.cjs
+```
+
+Inspected the desktop and mobile opening viewports, the complete desktop introduction, the expanded mobile tokens/vectors introduction and the desktop final application feedback. The stages, conceptual steps, paragraphs, definitions and continuation controls remain legible and do not overlap. The mobile conceptual diagrams stack vertically. The initial example was also moved into the opening subtitle so it is visible before scrolling to the full diagram. A focused final check at 1280, 390 and 320 pixels confirmed that visibility, reflow and the transition to prediction; the opening screenshots were refreshed and the mobile viewport was reinspected. Local HTML assets and document links resolve, active changed scripts pass syntax checks, and `git diff --check` is clean.
+
+Artifacts: `test-results/reading-path/report.json` and the `starting-point`, `opening-viewport`, `text-to-vectors`, `first-interaction`, `formal-bridge`, `counterexample`, `generalization` and `transfer` screenshots. These are ignored local artifacts. The historical verification notes below describe earlier versions; their claim that the original first-minute terminology was sufficient is superseded by this revision and the user’s feedback.
+
+## Historical verification — 2026-09-16
+
 Completed 2026-09-16. The active course is `index.html`; the preserved historical site in `archive/town/` is not part of the new browser flow.
 
 ## Results

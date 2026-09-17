@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#000000" />
     <meta
       name="description"
-      content="Learn how language models work through twelve focused, interactive experiments. Predict, explore, and test your understanding. Works offline."
+      content="Learn how language models work through twelve focused, interactive experiments. Start with one sentence, build the concepts, then experiment and apply them. Works offline."
     />
     <title>Latent — an LLM learning notebook</title>
     <link
@@ -17,6 +17,7 @@
     <script src="js/model.js" defer></script>
     <script src="js/experiments.js" defer></script>
     <script src="js/lessons.js" defer></script>
+    <script src="js/guides.js" defer></script>
     <script src="js/render.js" defer></script>
     <script src="js/main.js" defer></script>
   </head>
@@ -56,14 +57,14 @@
     </aside>
     <div class="page">
       <header class="topbar">
-        <span>Small experiments. Useful mental models.</span
+        <span>From one token to a complete system.</span
         ><button id="about-open" class="text-button">
           About & sources <span aria-hidden="true">↗</span>
         </button>
       </header>
       <main id="lesson" tabindex="-1"></main>
       <footer class="site-footer">
-        <span>Latent / learn by making a prediction</span
+        <span>Latent / understand, experiment, connect</span
         ><span>12 lessons · no account · works offline</span>
       </footer>
     </div>
@@ -75,9 +76,12 @@
         </button>
       </div>
       <p>
-        Build a mental model of what changes at inference, during learning, and
-        when using an LLM. Start anywhere; each lesson asks you to predict,
-        experiment, and apply the idea to a new case.
+        Begin with one unfinished sentence, then follow how text becomes tokens,
+        vectors, contextual representations and a next-token prediction. After
+        that, study training and modern LLM systems. Each lesson introduces its
+        concepts before you predict, experiment and apply the idea to a new case.
+        The numbered path is recommended for a first pass; the lesson menu and
+        prerequisite links help you revisit topics.
       </p>
       <h3>What the numbers mean</h3>
       <p>
@@ -101,7 +105,8 @@
           probabilities and independence. These are not benchmark results.
         </li>
         <li>
-          <strong>Illustrative:</strong> the patch picture and playback pacing.
+          <strong>Illustrative:</strong> introduction diagrams and example
+          continuations, the patch picture and playback pacing.
           No hardware performance or image recognition is simulated.
         </li>
       </ul>

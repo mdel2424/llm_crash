@@ -85,9 +85,9 @@
   const units = [
     {
       id: "overview",
-      name: "The big picture",
-      group: "01 / THE MECHANISM",
-      title: "What changes when you add a word?",
+      name: "Start here: the prediction loop",
+      group: "01 / START WITH TEXT",
+      title: "How does a model continue a sentence?",
       target:
         "Separate the model’s learned parameters from the values it computes for one prompt.",
       setup:
@@ -127,8 +127,8 @@
     {
       id: "vectors",
       name: "Tokens & vectors",
-      group: "01 / THE MECHANISM",
-      title: "Does a longer arrow match better?",
+      group: "01 / START WITH TEXT",
+      title: "Turning text into vectors",
       target:
         "Predict what scaling and turning a vector do to dot product and cosine similarity.",
       setup:
@@ -164,8 +164,8 @@
     {
       id: "attention",
       name: "Paying attention",
-      group: "01 / THE MECHANISM",
-      title: "Which information gets through?",
+      group: "02 / INSIDE A TRANSFORMER",
+      title: "Letting each token use its context",
       target:
         "Compute a weighted mixture and predict what a causal mask removes.",
       setup:
@@ -201,8 +201,8 @@
     {
       id: "block",
       name: "The transformer block",
-      group: "01 / THE MECHANISM",
-      title: "What survives a layer’s update?",
+      group: "02 / INSIDE A TRANSFORMER",
+      title: "Building a transformer, one block at a time",
       target:
         "Distinguish the residual stream, contextual mixing, normalization and per-token feature transformation.",
       setup:
@@ -242,8 +242,8 @@
     {
       id: "predict",
       name: "The next token",
-      group: "01 / THE MECHANISM",
-      title: "How does a score become a choice?",
+      group: "02 / INSIDE A TRANSFORMER",
+      title: "Turning scores into the next token",
       target:
         "Predict how temperature and top-p change a fixed distribution’s concentration and support.",
       setup:
@@ -274,13 +274,13 @@
       transferExplain:
         "One token reaches only 0.50. The first two reach 0.80, so retain both and divide their probabilities by 0.80.",
       sources: ["sampling"],
-      prereq: "attention",
+      prereq: "block",
     },
     {
       id: "training",
       name: "How models learn",
-      group: "02 / LEARNING",
-      title: "How can a mistake change a model?",
+      group: "03 / HOW MODELS LEARN",
+      title: "Learning the weights from examples",
       target:
         "Connect loss, gradients and weight updates; separate fitting the data from generalization.",
       setup:
@@ -320,8 +320,8 @@
     {
       id: "alignment",
       name: "From model to assistant",
-      group: "02 / LEARNING",
-      title: "What does a preference teach?",
+      group: "03 / HOW MODELS LEARN",
+      title: "Teaching a model to be an assistant",
       target:
         "Reason about relative preference margins without confusing preference with factual correctness.",
       setup:
@@ -353,8 +353,8 @@
     {
       id: "reasoning",
       name: "Reasoning & test time",
-      group: "03 / USING MODELS",
-      title: "When do more attempts help?",
+      group: "04 / MODERN LLM SYSTEMS",
+      title: "Spending more computation on an answer",
       target:
         "Distinguish independent opportunities from repeated errors, and finding an answer from verifying it.",
       setup:
@@ -390,8 +390,8 @@
     {
       id: "experts",
       name: "Experts & efficiency",
-      group: "03 / USING MODELS",
-      title: "How much of a model is active?",
+      group: "04 / MODERN LLM SYSTEMS",
+      title: "Using only part of a larger model",
       target:
         "Separate total capacity, selected expert count and end-to-end computation.",
       setup:
@@ -431,8 +431,8 @@
     {
       id: "memory",
       name: "Memory & retrieval",
-      group: "03 / USING MODELS",
-      title: "What are we actually remembering?",
+      group: "04 / MODERN LLM SYSTEMS",
+      title: "Reusing computation, adding information",
       target:
         "Predict cache storage and distinguish saved computation from retrieved evidence.",
       setup:
@@ -464,8 +464,8 @@
     {
       id: "multimodal",
       name: "Beyond language",
-      group: "03 / USING MODELS",
-      title: "How many pieces make a picture?",
+      group: "04 / MODERN LLM SYSTEMS",
+      title: "Bringing images into the sequence",
       target:
         "Predict how spatial resolution and patch size change a visual sequence’s length.",
       setup:
@@ -497,8 +497,8 @@
     {
       id: "evaluation",
       name: "Knowing what to trust",
-      group: "03 / USING MODELS",
-      title: "How much does a score tell you?",
+      group: "04 / MODERN LLM SYSTEMS",
+      title: "Testing whether a system works",
       target:
         "Distinguish sampling uncertainty from dataset bias and task mismatch.",
       setup:
@@ -535,7 +535,7 @@
   ];
   function state() {
     return {
-      stage: "predict",
+      stage: "learn",
       prediction: null,
       revealed: false,
       transfer: null,

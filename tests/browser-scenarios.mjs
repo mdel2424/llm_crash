@@ -59,7 +59,13 @@ export async function exercise({ page, check, shot, profile }) {
     (await page.locator("canvas").count()) === 0,
     "no isometric canvas or town in active site",
   );
-  if (capture) await snap("first-interaction");
+  check((await text(".lesson-head h1")).includes("continue a sentence"), "opening names the concrete starting task");
+  check((await text(".guide")).includes("the cat sat on the"), "opening uses the shared example sentence");
+  if (capture) await snap("starting-point");
+  await page.locator(".course-map summary").click();
+  check((await page.locator(".course-map li").count()) === 4, "course roadmap explains the four parts");
+  await noOverflow("expanded course map");
+  await page.locator(".course-map summary").click();
   await page.locator("#about-open").click();
   check(await page.locator("#about").evaluate((e) => e.open), "About opens");
   await page.keyboard.press("Escape");
@@ -76,6 +82,17 @@ export async function exercise({ page, check, shot, profile }) {
   for (let i = 0; i < units.length; i++) {
     const id = units[i];
     if (i) await openUnit(id);
+    check(await page.locator(".guide").isVisible(), id + ": explanation comes first");
+    check((await page.locator('input[name="prediction"]').count()) === 0, id + ": no unexplained quiz on arrival");
+    check(await page.locator('.stage-nav [data-stage="explore"]').isDisabled(), id + ": experiment waits for prediction");
+    check((await text(".lesson-connection")).length > 70, id + ": introduction connects to the learning path");
+    await page.locator(".guide-refresher summary").first().click();
+    check(await page.locator(".guide-refresher dl").isVisible(), id + ": vocabulary expands locally");
+    await page.locator(".guide-refresher summary").last().click();
+    await noOverflow(id + " expanded introduction");
+    if (capture && id === "vectors") await snap("text-to-vectors");
+    await page.locator("#start-prediction").click();
+    check(await page.evaluate(() => window.scrollY < 2), id + ": next stage starts at the top");
     check(
       await page.locator("#reveal").isDisabled(),
       id + ": prediction precedes reveal",
@@ -84,6 +101,13 @@ export async function exercise({ page, check, shot, profile }) {
       (await page.locator("#math").count()) === 0,
       id + ": formalism waits for the experiment",
     );
+    if (!i) {
+      if (capture) await snap("first-interaction");
+      await page.locator('input[name="prediction"][value="0"]').check();
+      await page.locator('.stage-nav [data-stage="learn"]').click();
+      await page.locator("#start-prediction").click();
+      check(await page.locator('input[name="prediction"][value="0"]').isChecked(), "rereading preserves an unsubmitted prediction");
+    }
     await page
       .locator(`input[name="prediction"][value="${i === 0 ? 0 : answers[i]}"]`)
       .check();
@@ -93,6 +117,12 @@ export async function exercise({ page, check, shot, profile }) {
       id + ": reveal works, including a wrong prediction",
     );
     await noOverflow(id + " explore");
+    if (!i) {
+      const before = await text("#live-visual");
+      await page.locator('.stage-nav [data-stage="learn"]').click();
+      await page.locator('.stage-nav [data-stage="explore"]').click();
+      check((await text("#live-visual")) === before, "rereading preserves the computed experiment");
+    }
     switch (id) {
       case "overview": {
         check(
@@ -521,7 +551,14 @@ export async function exercise({ page, check, shot, profile }) {
     );
     if (capture && id === "evaluation") await snap("transfer");
     await noOverflow(id + " transfer");
-    visited.push(id + ":predict/explore/transfer");
+    check((await text(".next-connection")).length > 80, id + ": conclusion explains where the idea leads");
+    if (!i) {
+      await act("next-unit");
+      await page.locator(".guide").waitFor({ state: "visible" });
+      check(await page.locator(".guide").isVisible(), "next-lesson button starts the next explanation");
+      check((await page.locator('.chapter-link[aria-current="page"]').getAttribute("data-unit")) === "vectors", "next lesson follows the recommended path");
+    }
+    visited.push(id + ":understand/predict/experiment/apply");
   }
   check(
     (await text("#progress-count")) === "12 / 12",
@@ -532,9 +569,20 @@ export async function exercise({ page, check, shot, profile }) {
     (await text("#progress-count")) === "12 / 12",
     "progress survives reload",
   );
+  check(await page.locator(".guide").isVisible(), "reload returns to the lesson explanation while retaining progress");
+  await page.locator("#start-prediction").click();
+  await page.locator('input[name="prediction"][value="0"]').check();
+  await page.locator("#reveal").click();
+  await page.locator('.stage-nav [data-stage="learn"]').click();
+  await page.locator("#start-prediction").click();
+  check(await page.locator("#reveal").isDisabled(), "retaking a prediction clears the prior attempt");
+  check(await page.locator('.stage-nav [data-stage="transfer"]').isDisabled(), "retaking a prediction cannot reuse old feedback");
   await page.locator('input[name="prediction"][value="0"]').check();
   await page.locator("#reveal").click();
   await act("reset");
+  check(await page.locator(".guide").isVisible(), "reset returns to a clear starting point");
+  await page.locator("#start-prediction").focus();
+  await page.keyboard.press("Enter");
   check(
     await page.locator("#reveal").isDisabled(),
     "lesson reset restores prediction gate",

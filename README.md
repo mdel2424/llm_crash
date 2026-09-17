@@ -1,14 +1,18 @@
 # Latent — an LLM learning notebook
 
-Twelve short, interactive lessons for a CS / applied-AI refresher. Each starts with a prediction, reveals a computed experiment, connects the result to optional mathematics, and ends with a new situation to reason about.
+Twelve short, interactive lessons for a CS / applied-AI refresher. Each starts with a concrete explanation and visual overview, then moves through a prediction, a computed experiment, optional mathematics and a new situation to reason about.
 
 **Open [index.html](index.html) directly in a modern browser.** No server, build step, account, installation, or network connection is needed. Online links are optional primary-source reading.
 
 ## Learning path
 
+Start with **“the cat sat on the …”** and ask how a model continues it. The first five lessons follow one inference path: text → tokens → vectors → attention and transformer blocks → next-token probabilities. Then ask how the weights are learned and how modern systems extend the mechanism.
+
+The course is organized into four parts: **Start with text** (1–2), **Inside a transformer** (3–5), **How models learn** (6–7), and **Modern LLM systems** (8–12). Follow the numbered path for a first pass; prerequisite links support later review.
+
 | Lesson | What you can reason about afterward |
 |---|---|
-| 01 · The big picture | Why new context changes predictions without training the model |
+| 01 · Start here: the prediction loop | Why new context changes predictions without training the model |
 | 02 · Tokens & vectors | How vector length, direction, dot product and cosine differ |
 | 03 · Paying attention | How scores become weights that mix values, and what masking removes |
 | 04 · The transformer block | What normalization, residuals, attention and the feed-forward network each do |
@@ -25,11 +29,13 @@ The course preserves the original twelve subjects, nine transformer operations a
 
 ## Using the notebook
 
-- Choose a prediction before revealing the result. Any answer can advance.
-- Explore with sliders, selectors, buttons, or the draggable vector. Focus the vector plot and use arrow keys for a keyboard equivalent.
-- Open **Connect it to the math** after seeing the experiment. Each lesson links relevant primary sources and a prerequisite.
-- Try the transfer question. Progress records attempted checks, not mastery, and is saved locally when storage is available.
-- Use **Reset lesson** to return to its starting prediction. Other lessons’ attempts are preserved.
+- **Understand:** read the concrete setup, visual overview and explanation. Expand local vocabulary or the follow-up question if needed.
+- **Predict:** make a choice before revealing the result. Any answer can advance.
+- **Experiment:** explore with sliders, selectors, buttons, or the draggable vector. Focus the vector plot and use arrow keys for a keyboard equivalent.
+- Open **Connect it to the math** after seeing the experiment. Sources sit beneath the lesson; prerequisite links appear where the concept is introduced.
+- **Apply:** try the transfer question, then read how the idea connects to the next named lesson. Progress records attempted checks, not mastery, and is saved locally when storage is available.
+- Revisit **Understand** without losing the current experiment. Returning to **Predict** after a reveal starts a fresh attempt.
+- Use **Reset lesson** to return to its introduction. Other lessons’ attempts and saved progress are preserved.
 - The block has previous/next snapshots, replay, play and pause. Editing its inputs stops playback. Reduced motion uses manual stepping.
 - Training history inspection never trains again. Prefix history and sample replay preserve earlier results.
 
@@ -48,7 +54,8 @@ index.html                 Semantic shell, navigation and About dialog
 css/styles.css             Responsive flat layout, focus and reduced-motion styles
 js/model.js                Existing standalone miniature decoder and numeric labs
 js/experiments.js          Pure reduced experiments and stored block snapshots
-js/lessons.js              Course content and prediction-state functions
+js/lessons.js              Experiment content and lesson-state functions
+js/guides.js               Connected introductions, local definitions and course map
 js/render.js               SVG / HTML projections of computed results
 js/main.js                 Inputs, progression, navigation and playback
 CONCEPT-PLAN.md             Coverage, prerequisites and experiment design
@@ -57,7 +64,8 @@ SOURCES.md                  Primary-source locators and factual corrections
 VERIFICATION.md             Tests, inspected screenshots and limitations
 tests/model.cjs             Independent numeric checks
 tests/lesson.cjs            Coverage and prediction-state checks
-tests/browser-scenarios.mjs Full lesson interactions for the skill smoke harness
+tests/browser-scenarios.mjs Full lesson interactions across four stages
+tests/browser-smoke.cjs     Standalone offline browser runner (Playwright for testing)
 archive/town/              Preserved original site
 ```
 
@@ -72,19 +80,18 @@ node tests/model.cjs
 node tests/lesson.cjs
 ```
 
-With the intuition-explainer skill installed:
+Browser verification uses Playwright as a development-only dependency. With Playwright available to Node:
 
 ```bash
-node /path/to/intuition-explainer/scripts/verify.mjs --site .
-node /path/to/intuition-explainer/scripts/smoke.mjs --site . --out test-results
+node tests/browser-smoke.cjs
 ```
 
-The browser harness uses a development-only Playwright installation, blocks network access, opens `file://`, and exercises every lesson at six viewport/motion profiles. It does not start a preview server. If using an existing Chromium binary instead of Playwright’s default, use the optional preload:
+The runner blocks network requests, opens `file://`, exercises all twelve lessons across six viewport/motion profiles and checks the course with browser storage disabled. It does not start a preview server. To use an existing Chromium binary or a separate Playwright installation:
 
 ```bash
+NODE_PATH=/path/to/test-tools/node_modules \
 PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chrome \
-  node -r ./tests/browser-launch.cjs /path/to/intuition-explainer/scripts/smoke.mjs \
-  --site . --out test-results
+node tests/browser-smoke.cjs
 ```
 
-Screenshot artifacts and the JSON test report are in ignored `test-results/`. Visual inspection and known limitations are recorded in [VERIFICATION.md](VERIFICATION.md).
+Screenshot artifacts and the JSON report are in ignored `test-results/reading-path/`. Visual inspection and known limitations are recorded in [VERIFICATION.md](VERIFICATION.md).

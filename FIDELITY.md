@@ -16,6 +16,7 @@
 | KV cache | COMPUTED | Uncompressed bytes = 2×tokens×layers×KV heads×head width×bytes per element; 32 layers, width 128, FP16, batch 1. MiB = bytes/2^20. Excludes weights, other activations, allocator overhead, compression. Decoder itself recomputes full prefixes. |
 | Retrieval | COMPUTED / SIMPLIFIED | Term-frequency times smoothed inverse-document-frequency, cosine similarity across four local notes. No learned retriever or generator; similarity is not factual support. |
 | Patches | COMPUTED | Nonoverlapping divisible square patches, no padding/crops/special tokens/resampling; count only. |
+| Introduction diagrams and example continuations | ILLUSTRATIVE | `js/guides.js` explains conceptual relationships with text and diagrams. Candidate words and the chosen “mat” are authored examples, not measured probabilities or outputs of a trained model. The experiments retain their separately stated assumptions. |
 | Patch picture | ILLUSTRATIVE | Original CSS/SVG scene and grid; no pixels encoded or recognized. |
 | Confidence interval | COMPUTED / ASSUMED | 95% Wilson score interval with z=1.96 and integer outcomes. Assumes meaningful independent Bernoulli sampling. Nominal, approximate coverage; does not measure bias, contamination, or question dependence. |
 | Playback | ILLUSTRATIVE | Discrete inspection of precomputed snapshots. Step timing has no relation to inference speed. Reduced motion disables timed playback and preserves manual steps. |

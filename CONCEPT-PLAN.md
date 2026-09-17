@@ -3,12 +3,12 @@
 ## Source inventory and scope
 The supplied course is the existing static website, not a set of dated lectures. All 12 units in the original `js/ui.js` chapter table are retained. The nine operations in original `js/world.js` are redistributed across units 1–4. `js/model.js` supplies the actual miniature transformer and auxiliary numerical experiments. The original reading room and glossary are audited separately in SOURCES.md. No supplied week is missing.
 
-Audience: a CS/applied-AI learner refreshing fundamentals. Assume arithmetic, percentages, and a vector as a list of numbers. Explain dot products, probability normalization, derivatives, and log ratios locally. Dependencies: 1 → 2 → 3 → 4 → 5 → 6 → 7; units 8–12 can be revisited independently with links to prerequisites.
+Audience: a CS/applied-AI learner refreshing fundamentals. Assume arithmetic and percentages; introduce a vector as a list of numbers before using its geometry. Explain dot products, probability normalization, derivatives, and log ratios locally. Dependencies: 1 → 2 → 3 → 4 → 5 → 6 → 7; units 8–12 can be revisited independently with links to prerequisites.
 
 ## Mental model and representation
 A decoder model repeatedly computes a conditional distribution from a growing token sequence with fixed parameters. Training changes those parameters. Attention mixes contextual information; other operations transform features. Generation, preference, retrieval, compute budgets, and evaluation each change a different part of this process.
 
-Replace the isometric town with a reading-sized experiment notebook: one question, one controlled comparison, one explanation, one new situation. A course rail gives direct access to all units. No navigation is gated by correctness. Predict / Explore / Transfer stages can be revisited. Reset affects the current unit only. Model outputs never depend on animation.
+Replace the isometric town with a reading-sized experiment notebook: one connected introduction, one controlled comparison, one explanation of the result, one new situation. A course rail gives direct access to all units. No navigation is gated by correctness. Understand / Predict / Experiment / Apply stages can be revisited. Every lesson opens on Understand. Rereading preserves experiment state; retaking a prediction resets the current attempt. Reset affects the current unit only. Model outputs never depend on animation.
 
 ## Coverage and experiment contracts
 | Unit / original source | Observable target and bottleneck | Naive model / counterexample | Smallest world, invariant, manipulation | Formal bridge / transfer |
@@ -26,14 +26,24 @@ Replace the isometric town with a reading-sized experiment notebook: one questio
 | 11 multimodal | Predict patch count scaling | Halve patch width → twice the tokens / two spatial dimensions | Divisible square image and patch grid; size and patch width; no recognition claim | N=(H/P)(W/P) / rectangular image or video frames |
 | 12 evaluation | Separate precision from representativeness | Larger n removes all uncertainty / repeated biased questions | Wilson interval for integer successes; vary n and success rate; 0–100% bounds | Interval formula after comparison / narrower interval on irrelevant tasks |
 
-Every unit commits a diagnostic prediction before showing the outcome, keeps the before/after evidence, exposes a reversible counterexample, introduces optional notation afterward, and ends with a new reasoning task with explanatory feedback. Wrong predictions do not block progress. A short self-explanation prompt precedes transfer.
+Every unit first explains its task, terms and place in the learning path. It then commits a diagnostic prediction before showing the outcome, keeps the before/after evidence, exposes a reversible counterexample, introduces optional notation afterward, and ends with a new reasoning task with explanatory feedback. Wrong predictions do not block progress. A short self-explanation prompt precedes transfer.
 
 ## Numerical and state contract
 Keep LLM arithmetic independent of the DOM. Add pure experiment helpers for geometry, scalar attention, residual trace, sampling, and Bernoulli repetition. Test known answers, normalization, causality, finite-difference gradients, equal-margin invariance, storage units, patch count, and confidence boundaries. Explicitly test empty input, unknown tokens, zero vectors, ties, and extreme controls. Rendering only consumes calculated snapshots. Inputs changed in exploration invalidate the original recorded prediction; replay is a view of stored states and never trains again.
 
 ## Fidelity and evidence
-See FIDELITY.md for COMPUTED / SIMPLIFIED / ASSUMED / ILLUSTRATIVE boundaries. See SOURCES.md for primary-source locators and decisions. No toy number is a benchmark. Run all 12 prediction/exploration/transfer flows through file:// offline at six viewport profiles, inspect key screenshots, and record the 13 pedagogical QA answers in VERIFICATION.md.
+See FIDELITY.md for COMPUTED / SIMPLIFIED / ASSUMED / ILLUSTRATIVE boundaries. See SOURCES.md for primary-source locators and decisions. No toy number is a benchmark. Run all 12 understand/prediction/experiment/application flows through file:// offline at six viewport profiles, inspect key screenshots, and record the 13 pedagogical QA answers in VERIFICATION.md.
 
-## Theme revision
+## Reading-path revision — 2026-09-17
 
-Apply the updated intuition-explainer visual-language palette to the existing flat notebook. Keep the established learning targets, computed experiments and predict/explore/transfer sequence. Page and mathematical stages are black; controls are neutral near-black. Blue identifies the main quantity, teal a comparison, yellow a projection/result or inspected point. Signed features use explicitly labeled green positive/red negative bars. All HTML and SVG colors reference the single stylesheet palette, with white prose, muted supporting text, visible axes, and yellow focus. Update color words in narration alongside the diagrams. Verify the same course flows, inspect desktop/mobile stages, and measure actual rendered contrast, including selected controls and illustration grid lines. The historical archive remains a record of the original site.
+The first screen must answer “what are we trying to do?” before discussing parameters or testing prior knowledge. Start with the unfinished sentence “the cat sat on the …”, explain a language model’s next-token task, show context → distribution → append/repeat, and distinguish learned weights from per-input activations.
+
+Keep the twelve experimental targets, but organize them into four conceptual parts: text and representations (1–2), the inference machinery (3–5), learning and post-training (6–7), and modern systems (8–12). The first five lessons build a complete inference path before introducing training. Each later topic states which part of that system it extends.
+
+`js/guides.js` supplies a connection to the preceding material, a descriptive opening, a labeled conceptual diagram, two explanatory sections, expandable local vocabulary, a deeper follow-up and an explicit experimental target. Lesson completion explains the next topic rather than merely offering an unnamed next button. Equations remain expandable after the computed experiment; the narrative layer is illustrative and does not supply fabricated model outputs.
+
+Test fresh entry, direct chapter links, vocabulary expansion, narrow-screen reflow, explanation revisits with a preserved experiment, retaking predictions, resets, named next-lesson transitions and all existing numerical interactions. The standalone runner removes the previous need for an externally installed skill test script.
+
+## Earlier theme revision
+
+Apply the updated intuition-explainer visual-language palette to the existing flat notebook. This earlier revision kept the established learning targets, computed experiments and then-current predict/explore/transfer sequence; the reading-path revision above adds the introduction. Page and mathematical stages are black; controls are neutral near-black. Blue identifies the main quantity, teal a comparison, yellow a projection/result or inspected point. Signed features use explicitly labeled green positive/red negative bars. All HTML and SVG colors reference the single stylesheet palette, with white prose, muted supporting text, visible axes, and yellow focus. Update color words in narration alongside the diagrams. Verify the same course flows, inspect desktop/mobile stages, and measure actual rendered contrast, including selected controls and illustration grid lines. The historical archive remains a record of the original site.

@@ -169,15 +169,27 @@
     `<div class="choices">${items.map((text, i) => `<label class="choice"><input type="radio" name="${name}" value="${i}" ${selected === i ? "checked" : ""}><span>${e(text)}</span></label>`).join("")}</div>`;
   function stageNav(s) {
     return `<nav class="stage-nav" aria-label="Lesson stages">${[
+      ["learn", "Understand"],
       ["predict", "Predict"],
-      ["explore", "Explore"],
-      ["transfer", "Transfer"],
-    ]
-      .map(
-        ([id, title], i) =>
-          `<button data-stage="${id}" ${s.stage === id ? 'aria-current="step"' : ""} ${id !== "predict" && !s.revealed ? "disabled" : ""}><span class="stage-number">0${i + 1}</span>${title}</button>`,
-      )
-      .join("")}</nav>`;
+      ["explore", "Experiment"],
+      ["transfer", "Apply"],
+    ].map(([id, title], i) =>
+      `<button data-stage="${id}" ${s.stage === id ? 'aria-current="step"' : ""} ${["explore", "transfer"].includes(id) && !s.revealed ? "disabled" : ""}><span class="stage-number">0${i + 1}</span>${title}</button>`,
+    ).join("")}</nav>`;
+  }
+  function introduction(u) {
+    const g = C.guides[u.id];
+    return `<section class="guide" aria-labelledby="guide-heading">
+      <div class="lesson-connection"><span class="step-kicker">${current ? "HOW WE GOT HERE" : "YOUR STARTING POINT"}</span><p>${e(g.connection)}</p>${current && u.prereq ? `<a href="#${u.prereq}">Refresh: ${e(C.units.find((x) => x.id === u.prereq).name)} ↗</a>` : ""}</div>
+      <div class="guide-prose"><h2 id="guide-heading">${e(g.heading)}</h2><p>${e(g.body)}</p></div>
+      <figure class="concept-figure"><ol class="concept-flow">${g.flow.map(([label, value, note], i) => `<li><span class="flow-label"><span>${i + 1}</span>${e(label)}</span><strong>${e(value)}</strong><p>${e(note)}</p></li>`).join("")}</ol><figcaption>${e(g.caption)}</figcaption></figure>
+      <div class="guide-prose guide-concepts">${g.concepts.map(([heading, body]) => `<section><h3>${e(heading)}</h3><p>${e(body)}</p></section>`).join("")}
+        <details class="guide-refresher"><summary>Review the vocabulary in this lesson</summary><dl>${g.terms.map(([term, definition]) => `<div><dt>${e(term)}</dt><dd>${e(definition)}</dd></div>`).join("")}</dl></details>
+        <details class="guide-refresher"><summary>${e(g.deeper[0])}</summary><p>${e(g.deeper[1])}</p></details>
+      </div>
+      ${!current ? `<details class="course-map"><summary>The path from this example to modern LLMs</summary><p>Follow the numbered lessons for a first pass. Each one introduces an idea, asks for a prediction, lets you experiment, then gives you a new case to reason about. Expand the math when you want the formal connection.</p><ol>${C.parts.map((part) => `<li><span>${part.range}</span><div><a href="#${part.id}">${e(part.label)}</a><p>${e(part.description)}</p></div></li>`).join("")}</ol></details>` : ""}
+      <section class="experiment-invitation" aria-labelledby="experiment-next"><div class="step-kicker">PUT THE IDEA TO WORK</div><h2 id="experiment-next">What you will test</h2><p>${e(g.experiment)}</p><p class="learning-target"><strong>Your goal:</strong> ${e(u.target)}</p><button id="start-prediction" class="primary" data-stage="predict">Make a prediction <span aria-hidden="true">→</span></button></section>
+    </section>`;
   }
   function extras(u) {
     const equation =
@@ -192,7 +204,7 @@
   }
   function prediction(u, s) {
     const p = V.preview(u.id);
-    return `<p class="predict-context">${e(u.setup)}</p><div class="experiment-heading"><span class="eyebrow">THE STARTING POINT</span><span class="tag">${e(u.label)}</span></div><section class="workspace" aria-label="Prediction experiment"><div class="visual-pane"><p class="visual-title">Before you change anything</p><div class="visual">${p.html}</div><p class="visual-caption">${p.caption}</p></div><div class="question-pane"><div class="step-kicker">MAKE A PREDICTION</div><fieldset><legend>${e(u.question)}</legend>${choices(u.choices, "prediction", s.prediction)}</fieldset><button id="reveal" class="primary wide" ${s.prediction === null ? "disabled" : ""}>${e(u.action)} <span aria-hidden="true">→</span></button><p class="hint">Choose an answer first. Being wrong is useful here.</p></div></section>`;
+    return `<p class="predict-context">${e(u.setup)}</p><div class="experiment-heading"><span class="eyebrow">THE EXPERIMENT’S BASELINE</span><span class="tag">${e(u.label)}</span></div><section class="workspace" aria-label="Prediction experiment"><div class="visual-pane"><p class="visual-title">Before you change anything</p><div class="visual">${p.html}</div><p class="visual-caption">${p.caption}</p></div><div class="question-pane"><div class="step-kicker">MAKE A PREDICTION</div><fieldset><legend>${e(u.question)}</legend>${choices(u.choices, "prediction", s.prediction)}</fieldset><button id="reveal" class="primary wide" ${s.prediction === null ? "disabled" : ""}>${e(u.action)} <span aria-hidden="true">→</span></button><p class="hint">Choose an answer first. Being wrong is useful here.</p></div></section><button class="text-button back-explanation" data-stage="learn">← Revisit the explanation</button>`;
   }
   function docs(data) {
     return `${data[0].score === 0 ? '<p class="small">No matching terms. None of these notes supports this query through lexical overlap.</p>' : ""}${data.map((d) => `<div class="doc-result"><span>cosine ${V.f(d.score, 3)}</span><strong>${e(d.title)}</strong><p>${e(d.text)}</p></div>`).join("")}`;
@@ -208,17 +220,17 @@
     return `<div class="experiment-heading"><span class="eyebrow">CHANGE ONE THING. WATCH WHAT FOLLOWS.</span><button class="text-button" data-action="reset">Reset lesson ↺</button></div><p class="result-note" id="prediction-note">${l.changed ? "Inputs changed. Your starting prediction has been cleared; you are exploring freely." : `${l.prediction === u.correct ? "Your prediction matches the mechanism." : "Compare the result with your prediction."} You chose: “${e(u.choices[l.prediction])}”.`}</p><section class="workspace" aria-label="Interactive experiment"><div class="visual-pane"><p class="visual-title">${e(u.label)}</p><div class="visual" id="live-visual" ${u.id === "vectors" ? 'tabindex="0" role="group" aria-label="Interactive vector plot. Arrow keys move k by 0.1. Coordinate sliders are also available."' : ""}>${r.html}</div><p class="visual-caption" id="visual-caption">${r.caption}</p></div><div class="question-pane"><div class="step-kicker">YOUR EXPERIMENT</div><p class="setup" id="observation">${e(r.observation)}</p><div id="controls">${V.controls(u.id, p, d)}</div></div></section>${u.id === "memory" ? retrieval(p, d) : ""}<section class="results"><h2>What to take from this</h2><p>${e(u.explain)}</p><div class="self-explain"><strong>Put it in your own words</strong>${e(u.prompt)}</div>${extras(u)}<div class="button-row"><button class="primary" data-stage="transfer">Try a new situation →</button></div></section>`;
   }
   function transferFeedback(u, answer) {
-    return `<div class="transfer-feedback"><h3>${answer === u.transferCorrect ? "That reasoning transfers." : "Use the mechanism to revise your answer."}</h3><p>${e(u.transferExplain)}</p><p class="small">${e(u.target)}</p><div class="button-row"><button data-stage="explore">Back to the experiment</button>${current < C.units.length - 1 ? '<button class="primary" data-action="next-unit">Next lesson →</button>' : '<button class="primary" data-action="first-unit">Revisit the foundations →</button>'}</div></div>`;
+    const next = C.units[current + 1];
+    return `<div class="transfer-feedback"><h3>${answer === u.transferCorrect ? "That reasoning transfers." : "Use the mechanism to revise your answer."}</h3><p>${e(u.transferExplain)}</p><div class="next-connection"><strong>${next ? "Where this leads" : "The complete picture"}</strong><p>${e(C.guides[u.id].next)}</p></div><div class="button-row"><button data-stage="explore">Back to the experiment</button>${next ? `<button class="primary" data-action="next-unit">Next: ${e(next.name)} →</button>` : '<button class="primary" data-action="first-unit">Revisit the foundations →</button>'}</div></div>`;
   }
   function transfer(u, s) {
     const l = s.lesson;
     return `<section class="transfer"><div class="step-kicker">USE THE IDEA SOMEWHERE NEW</div><h2>${e(u.transfer)}</h2><p class="small">Choose your answer and say why to yourself before checking.</p><fieldset><legend class="sr-only">Transfer answer</legend>${choices(u.transferChoices, "transfer", l.transfer)}</fieldset><button id="check-transfer" class="primary" disabled>Check my reasoning →</button><div id="transfer-result" aria-live="polite">${l.transfer !== null ? transferFeedback(u, l.transfer) : ""}</div></section>`;
   }
   function render() {
-    const u = unit(),
-      s = session();
+    const u = unit(), s = session();
     $("lesson").innerHTML =
-      `<header class="lesson-head"><div class="eyebrow">LESSON ${String(current + 1).padStart(2, "0")} OF 12 <span aria-hidden="true">/</span> ${u.name}</div><h1>${e(u.title)}</h1><p class="target">${e(u.target)}</p></header>${stageNav(s.lesson)}${s.lesson.stage === "predict" ? prediction(u, s.lesson) : s.lesson.stage === "explore" ? exploration(u, s) : transfer(u, s)}<details class="sources"><summary>Sources & a useful prerequisite</summary>${u.prereq ? `<p class="small">Want a refresher first? <a href="#${u.prereq}">${C.units.find((x) => x.id === u.prereq).name}</a>.</p>` : '<p class="small">Start with arithmetic and percentages. The later lessons build the rest.</p>'}${V.sourceLinks(u.sources)}</details><div class="lesson-footer">${current ? `<a href="#${C.units[current - 1].id}">← ${C.units[current - 1].name}</a>` : "<span>Go at your own pace.</span>"}${current < C.units.length - 1 ? `<a href="#${C.units[current + 1].id}">${C.units[current + 1].name} →</a>` : '<a href="#overview">Return to lesson 01 ↺</a>'}</div>`;
+      `<header class="lesson-head"><div class="eyebrow">LESSON ${String(current + 1).padStart(2, "0")} OF 12 <span aria-hidden="true">/</span> ${u.name}</div><h1>${e(u.title)}</h1><p class="target">${e(C.guides[u.id].lead)}</p></header>${stageNav(s.lesson)}${s.lesson.stage === "learn" ? introduction(u) : s.lesson.stage === "predict" ? prediction(u, s.lesson) : s.lesson.stage === "explore" ? exploration(u, s) : transfer(u, s)}<details class="sources"><summary>Sources & further reading</summary>${V.sourceLinks(u.sources)}</details><div class="lesson-footer">${current ? `<a href="#${C.units[current - 1].id}">← ${C.units[current - 1].name}</a>` : "<span>Begin here. Follow the lessons in order.</span>"}${current < C.units.length - 1 ? `<a href="#${C.units[current + 1].id}">Next: ${C.units[current + 1].name} →</a>` : '<a href="#overview">Return to lesson 01 ↺</a>'}</div>`;
     nav();
     document.title = `${u.name} — Latent`;
     syncButtons();
@@ -287,19 +299,25 @@
     stop();
     states.set(unit().id, { lesson: C.state(), params: null, data: null });
     render();
-    announce("This lesson has been reset. Make a new prediction.");
+    $("lesson").focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+    announce("This lesson has been reset to its introduction.");
   }
   function goStage(stage) {
     stop();
     const s = session();
-    if (stage !== "predict" && !s.lesson.revealed) return;
-    if (stage === "predict") {
-      reset();
-      return;
+    if (!["learn", "predict", "explore", "transfer"].includes(stage)) return;
+    if (["explore", "transfer"].includes(stage) && !s.lesson.revealed) return;
+    if (stage === "predict" && s.lesson.revealed) {
+      s.lesson = C.state();
+      s.params = null;
+      s.data = null;
+      s.traceKey = null;
     }
     s.lesson.stage = stage;
     render();
     $("lesson").focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
   function action(name) {
     const s = session(),

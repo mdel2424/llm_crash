@@ -294,6 +294,97 @@ main {
     monospace;
   margin-right: 7px;
 }
+/* Reading path: a single explanation, one diagram, then the experiment. */
+.lesson-connection {
+  max-width: 780px;
+  border-left: 2px solid var(--blue);
+  padding: 3px 0 3px 17px;
+  margin: 0 0 30px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.75;
+}
+.lesson-connection .step-kicker { display: block; margin-bottom: 4px; }
+.lesson-connection p { margin: 0; }
+.lesson-connection a { display: inline-block; margin-top: 6px; }
+.guide-prose { max-width: 76ch; }
+.guide h2 {
+  font: normal 28px/1.25 var(--serif);
+  letter-spacing: -0.4px;
+  margin: 0 0 13px;
+}
+.guide-prose > p,
+.guide-concepts section > p,
+.experiment-invitation > p {
+  font-size: 14px;
+  line-height: 1.85;
+  margin: 0 0 18px;
+}
+.concept-figure { margin: 27px 0 31px; }
+.concept-flow {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--grid);
+  border-radius: 8px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.concept-flow li { min-width: 0; padding: 21px 19px; }
+.concept-flow li + li { border-left: 1px solid var(--grid); }
+.flow-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.flow-label > span { color: var(--blue); font-family: ui-monospace, monospace; }
+.concept-flow strong {
+  display: block;
+  margin: 19px 0 12px;
+  font: normal 20px/1.4 var(--serif);
+  color: var(--blue);
+  overflow-wrap: anywhere;
+}
+.concept-flow li:nth-child(2) strong { color: var(--teal); }
+.concept-flow li:last-child strong { color: var(--yellow); }
+.concept-flow p { font-size: 12px; line-height: 1.7; margin: 0; }
+.concept-figure figcaption {
+  max-width: 90ch;
+  font-size: 11px;
+  line-height: 1.75;
+  color: var(--text-muted);
+  margin-top: 12px;
+}
+.guide-concepts section { margin: 27px 0; }
+.guide h3 { font-size: 16px; font-weight: 600; margin: 0 0 9px; }
+.guide-refresher dl { margin: 0 0 15px; }
+.guide-refresher dl > div { margin: 12px 0; }
+.guide-refresher dt { color: var(--teal); font-size: 12px; font-weight: 600; }
+.guide-refresher dd { color: var(--text-muted); font-size: 13px; margin: 3px 0 0; line-height: 1.75; }
+.course-map { max-width: 76ch; }
+.course-map ol { list-style: none; padding: 0; margin: 12px 0 22px; }
+.course-map li { display: flex; gap: 18px; margin: 16px 0; }
+.course-map li > span { font: 12px/1.8 ui-monospace, monospace; color: var(--text-muted); }
+.course-map a { font-size: 13px; }
+.course-map li p { margin: 2px 0 0; font-size: 12px; }
+.experiment-invitation {
+  max-width: 76ch;
+  padding-top: 27px;
+  margin-top: 24px;
+  border-top: 1px solid var(--grid);
+}
+.experiment-invitation h2 { font-size: 25px; }
+.experiment-invitation .learning-target { color: var(--text-muted); font-size: 12px; }
+.experiment-invitation .learning-target strong { color: var(--text); }
+.experiment-invitation .primary { padding: 12px 20px; font-size: 13px; }
+.back-explanation { margin-top: 16px; }
+.next-connection { border-top: 1px solid var(--grid); margin-top: 18px; padding-top: 17px; }
+.next-connection > strong { color: var(--teal); font-size: 12px; }
 .experiment-heading {
   display: flex;
   align-items: center;
@@ -1285,4 +1376,25 @@ textarea {
 }
 .math-comparison {
   color: var(--teal);
+}
+
+@media (max-width: 950px) and (min-width: 651px) {
+  .concept-flow { grid-template-columns: 1fr; }
+  .concept-flow li + li { border-left: 0; border-top: 1px solid var(--grid); }
+  .concept-flow strong { margin: 10px 0 7px; }
+}
+@media (max-width: 650px) {
+  .stage-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .stage-nav button { font-size: 10px; padding: 9px 0; }
+  .stage-number { display: block; margin: 0 0 4px; font-size: 10px; }
+  .lesson-connection { margin-bottom: 26px; font-size: 12px; }
+  .guide h2 { font-size: 26px; }
+  .concept-flow { grid-template-columns: 1fr; }
+  .concept-flow li { padding: 19px; }
+  .concept-flow li + li { border-left: 0; border-top: 1px solid var(--grid); }
+  .concept-flow strong { font-size: 21px; margin: 10px 0 8px; }
+  .guide-prose > p, .guide-concepts section > p, .experiment-invitation > p { font-size: 14px; }
+  .lesson-footer { align-items: flex-start; gap: 18px; }
+  .lesson-footer > * { flex: 1; min-width: 0; }
+  .lesson-footer a:last-child { text-align: right; justify-content: flex-end; }
 }
