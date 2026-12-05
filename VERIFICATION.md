@@ -44,12 +44,13 @@ Browser execution used the existing development-only Playwright package and inst
 ```bash
 node tests/model.cjs
 node tests/lesson.cjs
-node /home/mdel2424/.codex/skills/intuition-explainer/scripts/verify.mjs --site .
+skill_dir="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}/skills/intuition-explainer"
+node "$skill_dir/scripts/verify.mjs" --site .
 
-NODE_PATH=/home/mdel2424/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules \
-PLAYWRIGHT_CHROMIUM_EXECUTABLE=/home/mdel2424/.cache/ms-playwright/chromium-1208/chrome-linux64/chrome \
-node -r ./tests/browser-launch.cjs \
-  /home/mdel2424/.codex/skills/intuition-explainer/scripts/smoke.mjs \
+# Point NODE_PATH to a local Playwright install and set the browser path as needed.
+NODE_PATH=/path/to/playwright-install/node_modules \
+PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chromium \
+node -r ./tests/browser-launch.cjs "$skill_dir/scripts/smoke.mjs" \
   --site . --out test-results/dark-theme
 ```
 
